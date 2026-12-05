@@ -1,0 +1,54 @@
+import { getFirestore, collection, getDocs, getDoc, setDoc, doc, deleteDoc, orderBy, query } from 'firebase/firestore';
+
+import { app } from './app';
+import { toErrorResult } from './utils';
+
+const db = getFirestore(app);
+
+async function getFiles(uid) {
+  try {
+    const q = query(collection(db, uid), orderBy('updateTime', 'desc'));
+    const querySnapshot = await getDocs(q);
+    const files = querySnapshot.docs.map((docSnap) => {
+      const { title, createTime, updateTime, data } = docSnap.data();
+      return { fileId: docSnap.id, title, createTime, updateTime, data };
+    });
+    return { ok: true, data: files, error: null };
+  } catch (error) {
+    return toErrorResult(error);
+  }
+}
+
+async function getFile(uid, fileId) {
+  try {
+    const docRef = doc(db, uid, fileId);
+    const docSnap = await getDoc(docRef);
+
+    if (docSnap.exists()) {
+      return { ok: true, data: docSnap.data(), error: null };
+    }
+    return { ok: false, error: { code: 'not-found', message: '檔案找不到' } };
+  } catch (error) {
+    return toErrorResult(error);
+  }
+}
+
+async function saveFile(uid, fileId, data) {
+  try {
+    await setDoc(doc(db, uid, fileId), data, { merge: true });
+    return { ok: true, error: null };
+  } catch (error) {
+    return toErrorResult(error);
+  }
+}
+
+async function deleteFile(uid, fileId) {
+  try {
+    await deleteDoc(doc(db, uid, fileId));
+    return { ok: true, error: null };
+  } catch (error) {
+    return toErrorResult(error);
+  }
+}
+
+export { getFiles, getFile, saveFile, deleteFile };
