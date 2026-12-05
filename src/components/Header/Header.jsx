@@ -16,7 +16,7 @@ import closeIcon from './images/close.png';
 
 const Header = () => {
   const location = useLocation();
-  const setLoadingMessage = useLoading();
+  const { showLoading, hideLoading } = useLoading();
 
   const { status } = useSelector((state) => state.user);
 
@@ -24,7 +24,8 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   async function handleLogout() {
-    setLoadingMessage('登出中，請稍候...');
+    const loadingMessage = '登出中，請稍候...';
+    showLoading(loadingMessage);
     const result = await logout();
     if (result.ok) {
       setAuthView(AUTH_VIEWS.NOT_DISPLAY);
@@ -32,7 +33,7 @@ const Header = () => {
     } else {
       console.error(result);
     }
-    setLoadingMessage('');
+    hideLoading(loadingMessage);
   }
 
   function handleLogin() {

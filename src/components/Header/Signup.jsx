@@ -7,7 +7,7 @@ import { useLoading } from '@/components/Loading/LoadingContext';
 import './AuthForm.scss';
 
 const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
-  const setLoadingMessage = useLoading();
+  const { showLoading, hideLoading } = useLoading();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +21,8 @@ const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
 
   async function signUpByGoogle() {
     setFormMessage({});
-    setLoadingMessage('請操作跳出視窗進行註冊');
+    const loadingMessage = '請操作跳出視窗進行註冊';
+    showLoading(loadingMessage);
     const result = await authWithGoogle();
     if (result.ok) {
       setAuthView(AUTH_VIEWS.NOT_DISPLAY);
@@ -31,12 +32,13 @@ const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
         setFormMessage({ type: 'error', text: result.error.message });
       }
     }
-    setLoadingMessage('');
+    hideLoading(loadingMessage);
   }
 
   async function signUpByEmail() {
     setFormMessage({});
-    setLoadingMessage('註冊中，請稍候...');
+    const loadingMessage = '註冊中，請稍候...';
+    showLoading(loadingMessage);
     const result = await signupWithEmail(email, password);
     if (result.ok) {
       setAuthView(AUTH_VIEWS.NOT_DISPLAY);
@@ -44,7 +46,7 @@ const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
     } else {
       setFormMessage({ type: 'error', text: result.error.message });
     }
-    setLoadingMessage('');
+    hideLoading(loadingMessage);
   }
 
   return (

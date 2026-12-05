@@ -7,7 +7,7 @@ import { AUTH_VIEWS } from './authViews';
 import './AuthForm.scss';
 
 const ForgotPwd = ({ setFormMessage, changeView }) => {
-  const setLoadingMessage = useLoading();
+  const { showLoading, hideLoading } = useLoading();
 
   const [email, setEmail] = useState('');
 
@@ -17,14 +17,15 @@ const ForgotPwd = ({ setFormMessage, changeView }) => {
 
   async function sendResetPwdEmail() {
     setFormMessage({});
-    setLoadingMessage('作業處理中，請稍候...');
+    const loadingMessage = '作業處理中，請稍候...';
+    showLoading(loadingMessage);
     const result = await resetPassword(email);
     if (result.ok) {
       setFormMessage({ type: 'success', text: '重設密碼的信已寄出\n如果沒收到，請確認信箱是否正確' });
     } else {
       setFormMessage({ type: 'error', text: result.error.message });
     }
-    setLoadingMessage('');
+    hideLoading(loadingMessage);
   }
 
   return (
