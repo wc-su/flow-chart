@@ -99,6 +99,9 @@
 }
 .header-menu__item {
   padding: 10px 5px;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: header-menu-item-fadeInUp 0.3s ease-out;
+  }
 }
 .header-menu__itemBtn {
   color: colors.$primary;
@@ -113,4 +116,15 @@
 }
 .header-menu__placeholder {
   padding: 26px 0;
+}
+
+@keyframes header-menu-item-fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
