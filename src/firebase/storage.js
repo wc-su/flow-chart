@@ -5,30 +5,31 @@ import { toErrorResult } from './utils';
 
 const storage = getStorage(app);
 
-async function uploadImg(imgName, img) {
+function getStorageRef(uid, fileId) {
+  return ref(storage, `users/${uid}/files/${fileId}`);
+}
+
+async function uploadImg(uid, fileId, img) {
   try {
-    const storageRef = ref(storage, imgName);
-    await uploadBytes(storageRef, img, { contentType: 'image/png' });
+    await uploadBytes(getStorageRef(uid, fileId), img, { contentType: 'image/png' });
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
   }
 }
 
-async function getImg(imgName) {
+async function getImg(uid, fileId) {
   try {
-    const storageRef = ref(storage, imgName);
-    const downloadURL = await getDownloadURL(storageRef);
+    const downloadURL = await getDownloadURL(getStorageRef(uid, fileId));
     return { ok: true, data: { downloadURL }, error: null };
   } catch (error) {
     return toErrorResult(error);
   }
 }
 
-async function deleteImg(imgName) {
+async function deleteImg(uid, fileId) {
   try {
-    const storageRef = ref(storage, imgName);
-    await deleteObject(storageRef);
+    await deleteObject(getStorageRef(uid, fileId));
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);

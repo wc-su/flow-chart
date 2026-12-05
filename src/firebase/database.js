@@ -5,9 +5,17 @@ import { toErrorResult } from './utils';
 
 const db = getFirestore(app);
 
+function getFilesCollection(uid) {
+  return collection(db, 'users', uid, 'files');
+}
+
+function getFileDoc(uid, fileId) {
+  return doc(getFilesCollection(uid), fileId);
+}
+
 async function getFiles(uid) {
   try {
-    const q = query(collection(db, uid), orderBy('updateTime', 'desc'));
+    const q = query(getFilesCollection(uid), orderBy('updateTime', 'desc'));
     const querySnapshot = await getDocs(q);
     const files = querySnapshot.docs.map((docSnap) => {
       const { title, createTime, updateTime, data } = docSnap.data();
@@ -21,8 +29,7 @@ async function getFiles(uid) {
 
 async function getFile(uid, fileId) {
   try {
-    const docRef = doc(db, uid, fileId);
-    const docSnap = await getDoc(docRef);
+    const docSnap = await getDoc(getFileDoc(uid, fileId));
 
     if (docSnap.exists()) {
       return { ok: true, data: docSnap.data(), error: null };
@@ -35,7 +42,7 @@ async function getFile(uid, fileId) {
 
 async function saveFile(uid, fileId, data) {
   try {
-    await setDoc(doc(db, uid, fileId), data, { merge: true });
+    await setDoc(getFileDoc(uid, fileId), data, { merge: true });
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
@@ -44,7 +51,7 @@ async function saveFile(uid, fileId, data) {
 
 async function deleteFile(uid, fileId) {
   try {
-    await deleteDoc(doc(db, uid, fileId));
+    await deleteDoc(getFileDoc(uid, fileId));
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
