@@ -1,4 +1,4 @@
-import { getStorage, uploadBytes, deleteObject, ref, getDownloadURL } from 'firebase/storage';
+import { getStorage, uploadString, deleteObject, ref, getDownloadURL } from 'firebase/storage';
 
 import { app } from './app';
 import { toErrorResult } from './utils';
@@ -9,9 +9,9 @@ function getStorageRef(uid, fileId) {
   return ref(storage, `users/${uid}/files/${fileId}`);
 }
 
-async function uploadImg(uid, fileId, img) {
+async function uploadImg(uid, fileId, dataUrl) {
   try {
-    await uploadBytes(getStorageRef(uid, fileId), img, { contentType: 'image/png' });
+    await uploadString(getStorageRef(uid, fileId), dataUrl, 'data_url');
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);

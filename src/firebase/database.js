@@ -13,6 +13,11 @@ function getFileDoc(uid, fileId) {
   return doc(getFilesCollection(uid), fileId);
 }
 
+function createFileId(uid) {
+  const newRef = doc(getFilesCollection(uid));
+  return newRef.id;
+}
+
 async function getFiles(uid) {
   try {
     const q = query(getFilesCollection(uid), orderBy('updateTime', 'desc'));
@@ -58,4 +63,4 @@ async function deleteFile(uid, fileId) {
   }
 }
 
-export { getFiles, getFile, saveFile, deleteFile };
+export { createFileId, getFiles, getFile, saveFile, deleteFile };
