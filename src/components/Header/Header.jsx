@@ -4,6 +4,8 @@ import { useSelector } from 'react-redux';
 import { useState } from 'react';
 
 import { USER_STATUS } from '@/redux/userSlice';
+import { logout } from '@/firebase/auth';
+import { useLoading } from '@/components/Loading/LoadingContext';
 import AuthModal from './AuthModal';
 import { AUTH_VIEWS } from './authViews';
 
@@ -14,16 +16,23 @@ import closeIcon from './images/close.png';
 
 const Header = () => {
   const location = useLocation();
+  const setLoadingMessage = useLoading();
 
   const { status } = useSelector((state) => state.user);
 
   const [authView, setAuthView] = useState(AUTH_VIEWS.NOT_DISPLAY);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  function handleLogout() {
-    // TODO: 接 Firebase auth
-    setAuthView(AUTH_VIEWS.NOT_DISPLAY);
-    setIsMenuOpen(false);
+  async function handleLogout() {
+    setLoadingMessage('登出中，請稍候...');
+    const result = await logout();
+    if (result.ok) {
+      setAuthView(AUTH_VIEWS.NOT_DISPLAY);
+      setIsMenuOpen(false);
+    } else {
+      console.error(result);
+    }
+    setLoadingMessage('');
   }
 
   function handleLogin() {
@@ -60,13 +69,15 @@ const Header = () => {
             <img className="header-menu__closeIcon" src={closeIcon} alt="Close menu"></img>
           </button>
           <ul className="header-menu__list">
-            {status === USER_STATUS.LOGGED_IN ? (
+            {status === USER_STATUS.UNKNOWN && <li className="header-menu__placeholder"></li>}
+            {status === USER_STATUS.LOGGED_IN && (
               <li className="header-menu__item">
                 <button type="button" className="header-menu__itemBtn" onClick={handleLogout}>
                   Log Out
                 </button>
               </li>
-            ) : (
+            )}
+            {status === USER_STATUS.GUEST && (
               <>
                 <li className="header-menu__item">
                   <button type="button" className="header-menu__itemBtn" onClick={handleLogin}>

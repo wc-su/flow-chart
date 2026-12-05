@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
+import { authWithGoogle, loginWithEmail } from '@/firebase/auth';
+import { useLoading } from '@/components/Loading/LoadingContext';
 import { AUTH_VIEWS } from './authViews';
 
 import './AuthForm.scss';
 
-const Login = ({ setAuthView, setIsMenuOpen }) => {
+const Login = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
+  const setLoadingMessage = useLoading();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -17,14 +21,31 @@ const Login = ({ setAuthView, setIsMenuOpen }) => {
   }
 
   async function loginByGoogle() {
-    console.log('loginByGoogle');
+    setFormMessage({});
+    setLoadingMessage('請操作跳出視窗進行登入');
+    const result = await authWithGoogle();
+    if (result.ok) {
+      setAuthView(AUTH_VIEWS.NOT_DISPLAY);
+      setIsMenuOpen(false);
+    } else {
+      if (result.error.code !== 'auth/popup-closed-by-user') {
+        setFormMessage({ type: 'error', text: result.error.message });
+      }
+    }
+    setLoadingMessage('');
   }
 
   async function loginByEmail() {
-    console.log('loginByEmail');
-    // TODO: 接 Firebase auth
-    setAuthView(AUTH_VIEWS.NOT_DISPLAY);
-    setIsMenuOpen(false);
+    setFormMessage({});
+    setLoadingMessage('登入中，請稍候...');
+    const result = await loginWithEmail(email, password);
+    if (result.ok) {
+      setAuthView(AUTH_VIEWS.NOT_DISPLAY);
+      setIsMenuOpen(false);
+    } else {
+      setFormMessage({ type: 'error', text: result.error.message });
+    }
+    setLoadingMessage('');
   }
 
   return (
@@ -45,12 +66,12 @@ const Login = ({ setAuthView, setIsMenuOpen }) => {
         onChange={handlePasswordChange}
       />
       <input className="authForm__input authForm__input--submit" type="button" value="Log in" onClick={loginByEmail} />
-      <button type="button" className="authForm__textBtn" onClick={() => setAuthView(AUTH_VIEWS.FORGOT_PWD)}>
+      <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.FORGOT_PWD)}>
         Forgot password?
       </button>
       <p className="authForm__info">
         No account?{' '}
-        <button type="button" className="authForm__textBtn" onClick={() => setAuthView(AUTH_VIEWS.SIGNUP)}>
+        <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.SIGNUP)}>
           create one
         </button>
       </p>

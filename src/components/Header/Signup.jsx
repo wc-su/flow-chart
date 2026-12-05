@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
 import { AUTH_VIEWS } from './authViews';
+import { authWithGoogle, signupWithEmail } from '@/firebase/auth';
+import { useLoading } from '@/components/Loading/LoadingContext';
 
 import './AuthForm.scss';
 
-const Signup = ({ setAuthView, setIsMenuOpen }) => {
+const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
+  const setLoadingMessage = useLoading();
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -16,14 +20,31 @@ const Signup = ({ setAuthView, setIsMenuOpen }) => {
   }
 
   async function signUpByGoogle() {
-    console.log('signUpByGoogle');
+    setFormMessage({});
+    setLoadingMessage('請操作跳出視窗進行註冊');
+    const result = await authWithGoogle();
+    if (result.ok) {
+      setAuthView(AUTH_VIEWS.NOT_DISPLAY);
+      setIsMenuOpen(false);
+    } else {
+      if (result.error.code !== 'auth/popup-closed-by-user') {
+        setFormMessage({ type: 'error', text: result.error.message });
+      }
+    }
+    setLoadingMessage('');
   }
 
   async function signUpByEmail() {
-    console.log('signUpByEmail');
-    // TODO: 接 Firebase auth
-    setAuthView(AUTH_VIEWS.NOT_DISPLAY);
-    setIsMenuOpen(false);
+    setFormMessage({});
+    setLoadingMessage('註冊中，請稍候...');
+    const result = await signupWithEmail(email, password);
+    if (result.ok) {
+      setAuthView(AUTH_VIEWS.NOT_DISPLAY);
+      setIsMenuOpen(false);
+    } else {
+      setFormMessage({ type: 'error', text: result.error.message });
+    }
+    setLoadingMessage('');
   }
 
   return (
@@ -51,7 +72,7 @@ const Signup = ({ setAuthView, setIsMenuOpen }) => {
       />
       <p className="authForm__info">
         Already have an account?{' '}
-        <button type="button" className="authForm__textBtn" onClick={() => setAuthView(AUTH_VIEWS.LOGIN)}>
+        <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.LOGIN)}>
           Log in
         </button>
       </p>
