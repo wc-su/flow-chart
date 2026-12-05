@@ -15,12 +15,29 @@ import { toErrorResult } from './utils';
 const provider = new GoogleAuthProvider();
 const auth = getAuth(app);
 
+const authErrorMessages = Object.freeze({
+  'auth/popup-closed-by-user': '使用者關閉跳出視窗',
+  'auth/missing-email': '信箱未輸入，請確認',
+  'auth/missing-password': '密碼未輸入，請確認',
+  'auth/invalid-email': '信箱不符合規定，請調整',
+  'auth/weak-password': '密碼強度太低，請調整',
+  'auth/email-already-in-use': '信箱已被註冊，請使用其他信箱',
+  'auth/invalid-credential': '帳號、密碼錯誤，請確認',
+  'auth/popup-blocked': '瀏覽器封鎖了彈出視窗，請允許後再重試',
+  'auth/too-many-requests': '短時間內嘗試太多次，請稍後再試',
+  'auth/network-request-failed': '網路斷線，請確認',
+});
+
+function authErrorResult(error) {
+  return toErrorResult(error, authErrorMessages);
+}
+
 async function authWithGoogle() {
   try {
     await signInWithPopup(auth, provider);
     return { ok: true, error: null };
   } catch (error) {
-    return toErrorResult(error);
+    return authErrorResult(error);
   }
 }
 
@@ -29,7 +46,7 @@ async function signupWithEmail(email, password) {
     await createUserWithEmailAndPassword(auth, email, password);
     return { ok: true, error: null };
   } catch (error) {
-    return toErrorResult(error);
+    return authErrorResult(error);
   }
 }
 
@@ -38,7 +55,7 @@ async function loginWithEmail(email, password) {
     await signInWithEmailAndPassword(auth, email, password);
     return { ok: true, error: null };
   } catch (error) {
-    return toErrorResult(error);
+    return authErrorResult(error);
   }
 }
 
@@ -47,7 +64,7 @@ async function logout() {
     await signOut(auth);
     return { ok: true, error: null };
   } catch (error) {
-    return toErrorResult(error);
+    return authErrorResult(error);
   }
 }
 
@@ -56,7 +73,7 @@ async function resetPassword(email) {
     await sendPasswordResetEmail(auth, email);
     return { ok: true, error: null };
   } catch (error) {
-    return toErrorResult(error);
+    return authErrorResult(error);
   }
 }
 
