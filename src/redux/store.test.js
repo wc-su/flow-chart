@@ -454,5 +454,3 @@ describe('整合測試', () => {
     });
   });
 });
-
-it.todo('clear 之後不能 undo（10/05 決定 clearHistory）');

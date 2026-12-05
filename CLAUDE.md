@@ -36,7 +36,7 @@ React 19 · Vite · Redux Toolkit + redux-undo · React Router v7 · Firebase ·
 - 座標：`x`、`y` 一律是 start、end 中比較小的 (左上角)，`width`、`height` 一律是正數
 - 畫圖中、縮放中 start 可能比 end 大；放開滑鼠 (`endDraw`) 後，flowline 以外會整理成 start 左上、end 右下，flowline 保留畫的方向 (箭頭)
 - 畫圖、拖曳、縮放時，移動不到 4px (螢幕座標) 當作點一下，畫圖不建立圖形、保留工具；拖曳、縮放不改變圖形、不寫入歷史。畫圖、縮放時，一般圖形的寬高、flowline 的長度最小撐到 24，超出畫布時往另一側撐
-- redux-undo 的 filter 只收 `init`、`deleteShape`、`endDraw`；`draw`、`moveShape`、`resizeShape` 是過程中的即時更新、`normalizeShape` 更新圖形，但不記入歷史、`clear` 放進去會讓清空可以被 undo，都不能放進 filter
+- redux-undo 的 filter 只收 `init`、`deleteShape`、`endDraw`；`draw`、`moveShape`、`resizeShape` 是過程中的即時更新、`normalizeShape` 更新圖形，但不記入歷史，都不能放進 filter
 - undo、redo 一律用 `undoChart`、`redoChart`，不直接 dispatch `ActionCreators.undo()`、`redo()`：改變了誰就選誰，圖形消失就不選
 - Firebase 函式 (src/firebase/) 一律回傳 { ok, error }，有回傳資料的函式才加 data；錯誤統一用 utils.js 的 toErrorResult
 - 登入狀態只由 App 的 watchAuthState 透過 authStateChanged 更新，元件不直接 dispatch；status 是 unknown (還在確認)、loggedIn (登入)、guest (訪客)，需要登入的頁面在 unknown 時先等待
