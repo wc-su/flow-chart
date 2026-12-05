@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import { Link, useLocation } from 'react-router';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { useState } from 'react';
 
-import { USER_STATUS, userActions } from '@/redux/userSlice';
+import { USER_STATUS } from '@/redux/userSlice';
 import AuthModal from './AuthModal';
 import { AUTH_VIEWS } from './authViews';
 
@@ -13,7 +13,6 @@ import menuIcon from './images/menu.png';
 import closeIcon from './images/close.png';
 
 const Header = () => {
-  const dispatch = useDispatch();
   const location = useLocation();
 
   const { status } = useSelector((state) => state.user);
@@ -23,7 +22,6 @@ const Header = () => {
 
   function handleLogout() {
     // TODO: 接 Firebase auth
-    dispatch(userActions.logout());
     setAuthView(AUTH_VIEWS.NOT_DISPLAY);
     setIsMenuOpen(false);
   }

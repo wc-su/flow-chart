@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
 
 import { AUTH_VIEWS } from './authViews';
-import { userActions } from '@/redux/userSlice';
 
 import './AuthForm.scss';
 
 const Signup = ({ setAuthView, setIsMenuOpen }) => {
-  const dispatch = useDispatch();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -26,7 +22,6 @@ const Signup = ({ setAuthView, setIsMenuOpen }) => {
   async function signUpByEmail() {
     console.log('signUpByEmail');
     // TODO: 接 Firebase auth
-    dispatch(userActions.login());
     setAuthView(AUTH_VIEWS.NOT_DISPLAY);
     setIsMenuOpen(false);
   }
