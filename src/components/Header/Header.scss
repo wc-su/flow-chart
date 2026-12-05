@@ -62,18 +62,21 @@
 .header-menu {
   @include bp.breakpoint-down(md) {
     position: fixed;
-    inset: 0 0 0 150%; // 移到畫面右側隱藏
+    inset: 0;
+    transform: translateX(100%);
     visibility: hidden;
     background-color: colors.$header-bg;
     z-index: 10;
-    transition:
-      inset 0.3s,
-      visibility 0.3s;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 0.3s,
+        visibility 0.3s;
+    }
   }
 }
 .header-menu--open {
   @include bp.breakpoint-down(md) {
-    inset: 0;
+    transform: translateX(0);
     visibility: visible;
   }
 }
