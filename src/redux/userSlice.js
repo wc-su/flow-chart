@@ -1,12 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 export const USER_STATUS = Object.freeze({
-  IDLE: 'idle',
+  UNKNOWN: 'unknown',
   LOGGED_IN: 'loggedIn',
-  LOGGED_OUT: 'loggedOut',
+  GUEST: 'guest',
 });
 
-const initialState = { status: USER_STATUS.IDLE };
+const initialState = { status: USER_STATUS.UNKNOWN };
 
 const userSlice = createSlice({
   name: 'user',
@@ -16,7 +16,7 @@ const userSlice = createSlice({
       state.status = USER_STATUS.LOGGED_IN;
     },
     logout(state) {
-      state.status = USER_STATUS.LOGGED_OUT;
+      state.status = USER_STATUS.GUEST;
     },
   },
 });
