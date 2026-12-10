@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Link, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
 
@@ -72,21 +72,28 @@ const Header = () => {
           <ul className="header-menu__list">
             {status === USER_STATUS.UNKNOWN && <li className="header-menu__placeholder"></li>}
             {status === USER_STATUS.LOGGED_IN && (
-              <li className="header-menu__item">
-                <button type="button" className="header-menu__itemBtn" onClick={handleLogout}>
-                  Log Out
-                </button>
-              </li>
+              <>
+                <li className="header-menu__item">
+                  <NavLink to="/files" className="header-menu__action" onClick={() => setIsMenuOpen(false)}>
+                    Files
+                  </NavLink>
+                </li>
+                <li className="header-menu__item">
+                  <button type="button" className="header-menu__action" onClick={handleLogout}>
+                    Log Out
+                  </button>
+                </li>
+              </>
             )}
             {status === USER_STATUS.GUEST && (
               <>
                 <li className="header-menu__item">
-                  <button type="button" className="header-menu__itemBtn" onClick={handleLogin}>
+                  <button type="button" className="header-menu__action" onClick={handleLogin}>
                     Log In
                   </button>
                 </li>
                 <li className="header-menu__item">
-                  <button type="button" className="header-menu__itemBtn" onClick={handleSignup}>
+                  <button type="button" className="header-menu__action" onClick={handleSignup}>
                     Sign Up
                   </button>
                 </li>

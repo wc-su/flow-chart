@@ -1,6 +1,6 @@
 import RootLayout from '@/layouts/RootLayout';
 import Home from '@/pages/Home/Home';
-import Files from '@/pages/Files';
+import Files from '@/pages/Files/Files';
 import Chart from '@/pages/Chart/Chart';
 import NotFound from '@/pages/NotFound';
 import RootErrorBoundary from '@/components/RootErrorBoundary';

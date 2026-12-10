@@ -106,7 +106,9 @@
     animation: header-menu-item-fadeInUp 0.3s ease-out;
   }
 }
-.header-menu__itemBtn {
+.header-menu__action {
+  display: inline-block;
+  text-decoration: none;
   color: colors.$primary;
   font-size: 18px;
   font-weight: bold;

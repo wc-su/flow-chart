@@ -1,0 +1,75 @@
+@use '@/styles/breakpoints' as bp;
+@use '@/styles/color' as colors;
+
+.files__banner {
+  background-color: colors.$primary;
+}
+.files__bannerWrap {
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  margin: 0 auto;
+}
+.files__title {
+  font-size: 24px;
+  color: colors.$white;
+}
+.files__userEmail {
+  color: colors.$white;
+  text-align: right;
+  user-select: none;
+}
+
+.files__content {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(250px, 1fr));
+  gap: 20px;
+  max-width: 1200px;
+  padding: 20px 30px;
+  margin: 0 auto;
+  @include bp.breakpoint-down(lg) {
+    padding: 20px 10px;
+    grid-template-columns: repeat(3, minmax(230px, 1fr));
+  }
+  @include bp.breakpoint-down(md) {
+    padding: 20px;
+    grid-template-columns: repeat(2, minmax(250px, 1fr));
+  }
+  @include bp.breakpoint-down(sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.files__nodata {
+  color: colors.$text-muted;
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 50px;
+}
+
+.files__itemAdd {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: colors.$white;
+  padding: 84px 0;
+  box-shadow: 0 0 0 1px colors.$gray-100;
+  border-radius: 10px;
+  transition: box-shadow 0.3s;
+  &:hover {
+    box-shadow: 0 0 0 1px colors.$gray-300;
+  }
+}
+.files__itemAddImg {
+  width: 64px;
+  height: 64px;
+  mask: url('./images/plus.png') no-repeat center / contain;
+  background-color: colors.$gray-100;
+  transition: background-color 0.3s;
+  .files__itemAdd:hover & {
+    background-color: colors.$gray-300;
+  }
+}
