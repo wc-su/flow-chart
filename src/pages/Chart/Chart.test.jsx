@@ -20,12 +20,12 @@ vi.mock('save-svg-as-png', () => ({
 }));
 
 // 用指定的網址畫出整個 App
-const renderRoute = (url, { loggedIn = false, isMobile = false } = {}) => {
+const renderRoute = (url, { user = null, isMobile = false } = {}) => {
   vi.spyOn(rdd, 'isMobile', 'get').mockReturnValue(isMobile);
   vi.mocked(saveSvgAsPng).mockResolvedValueOnce(undefined);
 
   const store = makeStore();
-  if (loggedIn) store.dispatch(userActions.login());
+  store.dispatch(userActions.authStateChanged(user));
 
   const router = createMemoryRouter(routes, { initialEntries: [url] });
   const { container } = render(
@@ -48,7 +48,7 @@ describe('Chart 手機版測試', () => {
   });
 
   it('手機版已登入：連結回到檔案列表', async () => {
-    renderRoute('/chart', { loggedIn: true, isMobile: true });
+    renderRoute('/chart', { user: { uid: 'abc', email: 'test@example.com' }, isMobile: true });
     expect(await screen.findByRole('link', { name: '回到檔案列表' })).toHaveAttribute('href', '/files');
   });
 

@@ -119,11 +119,6 @@ const chartSlice = createSlice({
       state.selectedId = null;
       state.activeHandle = '';
     },
-    clear(state) {
-      state.shapes = [];
-      state.selectedId = null;
-      state.activeHandle = '';
-    },
   },
 });
 

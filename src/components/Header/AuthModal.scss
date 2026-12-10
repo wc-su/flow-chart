@@ -51,8 +51,13 @@ body:has(.authModal) {
   }
 }
 
-.authModal__errMsg {
-  color: colors.$danger;
+.authModal__msg {
   text-align: center;
-  margin-bottom: 20px;
+  white-space: pre-line;
+}
+.authModal__msg--error {
+  color: colors.$danger;
+}
+.authModal__msg--success {
+  color: colors.$success;
 }

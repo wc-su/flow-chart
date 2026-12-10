@@ -62,18 +62,21 @@
 .header-menu {
   @include bp.breakpoint-down(md) {
     position: fixed;
-    inset: 0 0 0 150%; // 移到畫面右側隱藏
+    inset: 0;
+    transform: translateX(100%);
     visibility: hidden;
     background-color: colors.$header-bg;
     z-index: 10;
-    transition:
-      inset 0.3s,
-      visibility 0.3s;
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform 0.3s,
+        visibility 0.3s;
+    }
   }
 }
 .header-menu--open {
   @include bp.breakpoint-down(md) {
-    inset: 0;
+    transform: translateX(0);
     visibility: visible;
   }
 }
@@ -99,6 +102,9 @@
 }
 .header-menu__item {
   padding: 10px 5px;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: header-menu-item-fadeInUp 0.3s ease-out;
+  }
 }
 .header-menu__itemBtn {
   color: colors.$primary;
@@ -109,5 +115,19 @@
   transition: border-bottom-color 0.08s;
   &:hover {
     border-bottom-color: colors.$header-menu-hover;
+  }
+}
+.header-menu__placeholder {
+  padding: 26px 0;
+}
+
+@keyframes header-menu-item-fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
   }
 }

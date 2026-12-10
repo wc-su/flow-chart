@@ -1,22 +1,25 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 export const USER_STATUS = Object.freeze({
-  IDLE: 'idle',
+  UNKNOWN: 'unknown',
   LOGGED_IN: 'loggedIn',
-  LOGGED_OUT: 'loggedOut',
+  GUEST: 'guest',
 });
 
-const initialState = { status: USER_STATUS.IDLE };
+const initialState = { status: USER_STATUS.UNKNOWN, user: null };
 
 const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
-    login(state) {
-      state.status = USER_STATUS.LOGGED_IN;
-    },
-    logout(state) {
-      state.status = USER_STATUS.LOGGED_OUT;
+    authStateChanged(state, action) {
+      if (action.payload) {
+        state.status = USER_STATUS.LOGGED_IN;
+        state.user = action.payload;
+      } else {
+        state.status = USER_STATUS.GUEST;
+        state.user = null;
+      }
     },
   },
 });

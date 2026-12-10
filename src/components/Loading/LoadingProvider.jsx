@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 
 import { LoadingContext } from './LoadingContext';
 
@@ -7,8 +7,22 @@ import './LoadingProvider.scss';
 const LoadingProvider = ({ children }) => {
   const [message, setMessage] = useState('');
 
+  const cachedValue = useMemo(() => {
+    function showLoading(msg) {
+      setMessage(msg);
+    }
+
+    function hideLoading(msg) {
+      setMessage((prev) => (prev === msg ? '' : prev));
+    }
+    return {
+      showLoading,
+      hideLoading,
+    };
+  }, []);
+
   return (
-    <LoadingContext value={setMessage}>
+    <LoadingContext value={cachedValue}>
       {children}
       {/* 給螢幕閱讀器：一直存在，只換文字 */}
       <div role="status" className="visually-hidden">

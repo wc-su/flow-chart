@@ -12,6 +12,7 @@ body:has(.loading) {
   justify-content: center;
   align-items: center;
   z-index: 51;
+  animation: loading-fadeIn 0.5s 0.3s both;
 }
 .loading__container {
   display: flex;
@@ -62,5 +63,13 @@ body:has(.loading) {
   }
   100% {
     transform: translateY(0px);
+  }
+}
+@keyframes loading-fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }

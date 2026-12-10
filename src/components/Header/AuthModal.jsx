@@ -9,7 +9,7 @@ import { AUTH_VIEWS } from './authViews';
 const AuthModal = ({ authView, setAuthView, setIsMenuOpen }) => {
   const clickAction = useRef(false);
 
-  const [errMsg, setErrMsg] = useState('');
+  const [formMessage, setFormMessage] = useState({});
 
   function handleMouseDown() {
     clickAction.current = true;
@@ -22,6 +22,11 @@ const AuthModal = ({ authView, setAuthView, setIsMenuOpen }) => {
     }
   }
 
+  function changeView(authView) {
+    setAuthView(authView);
+    setFormMessage({});
+  }
+
   return (
     <div className="authModal" onMouseDown={handleMouseDown} onMouseUp={handleMouseUp}>
       <div className="authModal__container" onMouseDown={(e) => e.stopPropagation()}>
@@ -31,14 +36,29 @@ const AuthModal = ({ authView, setAuthView, setIsMenuOpen }) => {
           aria-label="Close"
           onClick={() => setAuthView(AUTH_VIEWS.NOT_DISPLAY)}
         ></button>
-        {errMsg && <p className="authModal__errMsg">{errMsg}</p>}
+        <p className="authModal__msg authModal__msg--success" role="status">
+          {formMessage.type === 'success' && formMessage.text}
+        </p>
+        <p className="authModal__msg authModal__msg--error" role="alert">
+          {formMessage.type === 'error' && formMessage.text}
+        </p>
         {authView === AUTH_VIEWS.LOGIN && (
-          <Login setAuthView={setAuthView} setErrMsg={setErrMsg} setIsMenuOpen={setIsMenuOpen} />
+          <Login
+            setAuthView={setAuthView}
+            setFormMessage={setFormMessage}
+            setIsMenuOpen={setIsMenuOpen}
+            changeView={changeView}
+          />
         )}
         {authView === AUTH_VIEWS.SIGNUP && (
-          <Signup setAuthView={setAuthView} setErrMsg={setErrMsg} setIsMenuOpen={setIsMenuOpen} />
+          <Signup
+            setAuthView={setAuthView}
+            setFormMessage={setFormMessage}
+            setIsMenuOpen={setIsMenuOpen}
+            changeView={changeView}
+          />
         )}
-        {authView === AUTH_VIEWS.FORGOT_PWD && <ForgotPwd setAuthView={setAuthView} setErrMsg={setErrMsg} />}
+        {authView === AUTH_VIEWS.FORGOT_PWD && <ForgotPwd setFormMessage={setFormMessage} changeView={changeView} />}
       </div>
     </div>
   );

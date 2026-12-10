@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/files/{fileId} {
+      // 讀取、刪除：只需要驗證本人
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+
+      // 寫入 (新增與覆蓋): 必須是本人、檔案為 PNG、且小於 1MB
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && request.resource.contentType == 'image/png'
+                            && request.resource.size < 1 * 1024 * 1024;
+    }
+  }
+}

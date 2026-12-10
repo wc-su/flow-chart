@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
+import { resetPassword } from '@/firebase/auth';
+import { useLoading } from '@/components/Loading/LoadingContext';
 import { AUTH_VIEWS } from './authViews';
 
 import './AuthForm.scss';
 
-const ForgotPwd = ({ setAuthView }) => {
+const ForgotPwd = ({ setFormMessage, changeView }) => {
+  const { showLoading, hideLoading } = useLoading();
+
   const [email, setEmail] = useState('');
 
   function handleEmailChange(e) {
@@ -12,7 +16,16 @@ const ForgotPwd = ({ setAuthView }) => {
   }
 
   async function sendResetPwdEmail() {
-    console.log('sendResetPwdEmail');
+    setFormMessage({});
+    const loadingMessage = '作業處理中，請稍候...';
+    showLoading(loadingMessage);
+    const result = await resetPassword(email);
+    if (result.ok) {
+      setFormMessage({ type: 'success', text: '重設密碼的信已寄出\n如果沒收到，請確認信箱是否正確' });
+    } else {
+      setFormMessage({ type: 'error', text: result.error.message });
+    }
+    hideLoading(loadingMessage);
   }
 
   return (
@@ -25,7 +38,7 @@ const ForgotPwd = ({ setAuthView }) => {
         value="Reset password"
         onClick={sendResetPwdEmail}
       />
-      <button type="button" className="authForm__textBtn" onClick={() => setAuthView(AUTH_VIEWS.LOGIN)}>
+      <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.LOGIN)}>
         Cancel
       </button>
     </div>

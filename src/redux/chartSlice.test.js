@@ -868,13 +868,4 @@ describe('chartReducer', () => {
       expect(state.activeHandle).toBe('');
     });
   });
-
-  describe('clear', () => {
-    it('清除回初始狀態', () => {
-      const prev = { shapes: [generateShape({ x: 10, y: 20 })], selectedId: 'test-2', activeHandle: 's-resize' };
-      const state = chartReducer(prev, chartActions.clear());
-
-      expect(state).toEqual(initialState);
-    });
-  });
 });
