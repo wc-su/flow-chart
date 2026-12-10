@@ -25,11 +25,13 @@ React 19 · Vite · Redux Toolkit + redux-undo · React Router v7 · Firebase ·
   - `@keyframes` 名稱也是全域的，用區塊名稱開頭 (`header-logo`)
 - 資料夾命名：代表某個元件、頁面或功能的用大寫開頭，和主檔案同名 (`Header/Header.jsx`)；分類用的資料夾用小寫 (`components`、`shapes`、`images`)
 - 程式碼註解、測試名稱的標點：括號固定用半形 `()`；冒號前面是中文用全形 `：`，前面不是中文 (英文、`)` 等) 用半形 `:`；中英文之間加空格
+- 網頁標題：首頁 `FlowChart | 線上流程圖工具`，其他頁 `頁面名稱 | FlowChart` (半形 |，前後空格)
 
 ## 測試
 
 - 測試檔放在被測檔案旁邊 (`xxx.test.js`)
 - 預期值用手算的數字，不在測試裡用程式的公式重算
+- 測試不讀 `.env`：Firebase 設定用 `vite.config.js` 中的 `test.env` 假值；會真的呼叫 Firebase 的測試，用 `vi.mock` 換掉 `@/firebase/*`
 
 ## 資料與狀態 (遷移中確認的規則，陸續補充)
 
