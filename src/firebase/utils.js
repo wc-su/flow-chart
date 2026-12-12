@@ -6,4 +6,20 @@ function toErrorResult(error, messageTable) {
   };
 }
 
-export { toErrorResult };
+async function withTimeout(promise, timeout = 15000) {
+  let timeoutId;
+  return Promise.race([
+    new Promise((_, reject) => {
+      timeoutId = setTimeout(() => {
+        const error = new Error(`操作超過 ${timeout} 毫秒沒有回應`);
+        error.code = 'timeout';
+        reject(error);
+      }, timeout);
+    }),
+    promise,
+  ]).finally(() => {
+    clearTimeout(timeoutId);
+  });
+}
+
+export { toErrorResult, withTimeout };

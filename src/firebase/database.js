@@ -1,7 +1,7 @@
 import { getFirestore, collection, getDocs, getDoc, setDoc, doc, deleteDoc, orderBy, query } from 'firebase/firestore';
 
 import { app } from './app';
-import { toErrorResult } from './utils';
+import { toErrorResult, withTimeout } from './utils';
 
 const db = getFirestore(app);
 
@@ -47,7 +47,8 @@ async function getFile(uid, fileId) {
 
 async function saveFile(uid, fileId, data) {
   try {
-    await setDoc(getFileDoc(uid, fileId), data, { merge: true });
+    const promise = setDoc(getFileDoc(uid, fileId), data, { merge: true });
+    await withTimeout(promise);
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
@@ -56,7 +57,8 @@ async function saveFile(uid, fileId, data) {
 
 async function deleteFile(uid, fileId) {
   try {
-    await deleteDoc(getFileDoc(uid, fileId));
+    const promise = deleteDoc(getFileDoc(uid, fileId));
+    await withTimeout(promise);
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
