@@ -3,6 +3,7 @@ import clsx from 'clsx';
 
 import Header from '@/components/Header/Header';
 import LoadingProvider from '@/components/Loading/LoadingProvider';
+import ToastProvider from '@/components/Toast/ToastProvider';
 
 import './RootLayout.scss';
 
@@ -11,10 +12,12 @@ const RootLayout = () => {
 
   return (
     <LoadingProvider>
-      <div className={clsx('rootLayout', isChartPage && 'rootLayout--fixedHeight')}>
-        <Header />
-        <Outlet />
-      </div>
+      <ToastProvider>
+        <div className={clsx('rootLayout', isChartPage && 'rootLayout--fixedHeight')}>
+          <Header />
+          <Outlet />
+        </div>
+      </ToastProvider>
     </LoadingProvider>
   );
 };

@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router';
 import { isMobile } from 'react-device-detect';
 
 import { useLoading } from '@/components/Loading/LoadingContext';
+import { useToast } from '@/components/Toast/ToastContext';
 import { getFiles, deleteFile } from '@/firebase/database';
 import { deleteImg } from '@/firebase/storage';
 import { USER_STATUS } from '@/redux/userSlice';
@@ -18,20 +19,28 @@ const Files = () => {
 
   const [files, setFiles] = useState(null);
   const { showLoading, hideLoading } = useLoading();
+  const { showToast, hideToast } = useToast();
 
   const navigate = useNavigate();
 
   async function handleDeleteFile(fileId) {
     const loadingMessage = '刪除中，請稍候...';
     showLoading(loadingMessage);
+    hideToast();
     const dbResult = await deleteFile(uid, fileId);
     if (dbResult.ok) {
-      await deleteImg(uid, fileId); // 失敗不特別處理
+      const result = await deleteImg(uid, fileId); // 失敗不特別處理
+      if (!result.ok) console.error(result);
       setFiles((preData) => {
         return preData.filter((item) => item.fileId !== fileId);
       });
     } else {
-      // TODO: 失敗，是否要顯示錯誤訊息？
+      console.error(dbResult);
+      if (dbResult.error.code === 'timeout') {
+        showToast('刪除失敗，請確認網路連線後再試');
+      } else {
+        showToast('刪除失敗，請稍後再試');
+      }
     }
     hideLoading(loadingMessage);
   }
@@ -46,7 +55,8 @@ const Files = () => {
       if (result.ok) {
         setFiles(result.data);
       } else {
-        // TODO: 失敗，是否要顯示錯誤訊息？
+        console.error(result);
+        showToast('載入失敗，請稍後再試');
       }
       hideLoading(loadingMessage);
     }
@@ -65,7 +75,7 @@ const Files = () => {
       ignore = true;
       hideLoading(loadingMessage);
     };
-  }, [status, uid, navigate, showLoading, hideLoading]);
+  }, [status, uid, navigate, showLoading, hideLoading, showToast, hideToast]);
 
   return (
     <>
