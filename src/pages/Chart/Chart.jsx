@@ -52,6 +52,8 @@ const Chart = () => {
 
   const shapes = useSelector(selectShapes);
 
+  const displayTitle = title || '未命名';
+
   async function uploadThumbnail(fileId) {
     // 先讓 DOM 拿掉選取框再複製；不用 flushSync 的話，React 會在複製之後才更新
     flushSync(() => setIsExporting(true));
@@ -118,7 +120,7 @@ const Chart = () => {
       options.encoderOptions = 1;
       options.backgroundColor = '#fff';
     }
-    saveSvgAsPng(canvasRef.current, title ? title : '未命名', options).finally(() => setIsExporting(false));
+    saveSvgAsPng(canvasRef.current, displayTitle, options).finally(() => setIsExporting(false));
   }
 
   function handleZoomIn() {
@@ -241,36 +243,40 @@ const Chart = () => {
   }, [chartId, status, dispatch, navigate]);
 
   return (
-    <main className="chart">
-      {isMobile ? (
-        <div className="chart-prompt">
-          <div className="chart-prompt__container">
-            <p className="chart-prompt__title">Sorry!</p>
-            <p className="chart-prompt__message">手機及平板尚不支援該功能，請改於電腦上操作，謝謝。</p>
-            <Link to={isLoggedIn ? '/files' : '/'} className="chart-prompt__link">
-              {isLoggedIn ? '回到檔案列表' : '回到首頁'}
-            </Link>
+    <>
+      <title>{`${displayTitle} | FlowChart`}</title>
+      <main className="chart">
+        <h1 className="visually-hidden">{displayTitle}</h1>
+        {isMobile ? (
+          <div className="chart-prompt">
+            <div className="chart-prompt__container">
+              <p className="chart-prompt__title">Sorry!</p>
+              <p className="chart-prompt__message">手機及平板尚不支援該功能，請改於電腦上操作，謝謝。</p>
+              <Link to={isLoggedIn ? '/files' : '/'} className="chart-prompt__link">
+                {isLoggedIn ? '回到檔案列表' : '回到首頁'}
+              </Link>
+            </div>
           </div>
-        </div>
-      ) : (
-        <ToolProvider>
-          <CanvasToolBar
-            zoom={zoom}
-            canZoomIn={zoom < MAX_ZOOM}
-            canZoomOut={zoom > MIN_ZOOM}
-            onZoomIn={handleZoomIn}
-            onZoomOut={handleZoomOut}
-            title={title}
-            onTitleChange={setTitle}
-            onUpload={handleUpload}
-            onExport={handleExport}
-          />
-          <div className="chart__main">
-            <Canvas canvasRef={canvasRef} zoom={zoom} isExporting={isExporting} />
-          </div>
-        </ToolProvider>
-      )}
-    </main>
+        ) : (
+          <ToolProvider>
+            <CanvasToolBar
+              zoom={zoom}
+              canZoomIn={zoom < MAX_ZOOM}
+              canZoomOut={zoom > MIN_ZOOM}
+              onZoomIn={handleZoomIn}
+              onZoomOut={handleZoomOut}
+              title={title}
+              onTitleChange={setTitle}
+              onUpload={handleUpload}
+              onExport={handleExport}
+            />
+            <div className="chart__main">
+              <Canvas canvasRef={canvasRef} zoom={zoom} isExporting={isExporting} />
+            </div>
+          </ToolProvider>
+        )}
+      </main>
+    </>
   );
 };
 

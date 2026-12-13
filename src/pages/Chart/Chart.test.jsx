@@ -183,7 +183,7 @@ describe('Chart 匯出測試', () => {
   });
 });
 
-describe('Chart', () => {
+describe('Chart 錯誤訊息', () => {
   it('新增失敗後按儲存重試', async () => {
     vi.mocked(createFileId).mockReturnValueOnce('file-1');
     vi.mocked(createFileId).mockReturnValueOnce('file-2');
@@ -286,6 +286,33 @@ describe('Chart', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
+    });
+  });
+});
+
+describe('Chart 標題', () => {
+  it('沒有名稱時是「未命名」', () => {
+    renderRoute('/chart');
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('未命名');
+    expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
+  });
+
+  it('開舊檔後是檔案名稱', async () => {
+    vi.mocked(getFile).mockResolvedValue({
+      ok: true,
+      data: {
+        data: [],
+        title: '測試檔案',
+      },
+      error: null,
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('測試檔案');
+      expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試檔案');
     });
   });
 });
