@@ -122,6 +122,7 @@ const CanvasToolBar = ({
           className="canvasToolBar__title"
           value={title}
           placeholder="未命名"
+          aria-label="檔案名稱"
           onChange={(e) => onTitleChange(e.target.value)}
           disabled={isMobile}
         />
