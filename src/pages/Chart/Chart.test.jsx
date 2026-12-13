@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import * as rdd from 'react-device-detect';
@@ -9,6 +9,8 @@ import { saveSvgAsPng } from 'save-svg-as-png';
 import routes from '@/router/routes';
 import { makeStore } from '@/redux/store';
 import { userActions } from '@/redux/userSlice';
+import { saveFile, getFile, getFiles, createFileId } from '@/firebase/database';
+import { getImg } from '@/firebase/storage';
 
 vi.mock('react-device-detect', () => ({
   get isMobile() {
@@ -17,6 +19,19 @@ vi.mock('react-device-detect', () => ({
 }));
 vi.mock('save-svg-as-png', () => ({
   saveSvgAsPng: vi.fn(),
+  svgAsPngUri: vi.fn(),
+}));
+vi.mock('@/firebase/database', () => ({
+  createFileId: vi.fn(),
+  getFile: vi.fn(),
+  saveFile: vi.fn(),
+  getFiles: vi.fn(),
+  deleteFile: vi.fn(),
+}));
+vi.mock('@/firebase/storage', () => ({
+  uploadImg: vi.fn(),
+  deleteImg: vi.fn(),
+  getImg: vi.fn(),
 }));
 
 // 用指定的網址畫出整個 App
@@ -39,6 +54,25 @@ const renderRoute = (url, { user = null, isMobile = false } = {}) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(saveFile).mockResolvedValue({ ok: true, error: null });
+  vi.mocked(getFiles).mockResolvedValue({
+    ok: true,
+    data: [
+      {
+        createTime: 1797167979418,
+        updateTime: 1797167979418,
+        fileId: 'file-1',
+        data: [],
+        title: '測試檔案',
+      },
+    ],
+    error: null,
+  });
+  vi.mocked(getFile).mockResolvedValue({ ok: true, data: { title: '', data: [] }, error: null });
+  vi.mocked(getImg).mockResolvedValue({
+    ok: false,
+    error: { code: 'storage/unknown', message: 'An unknown error occurred.' },
+  });
 });
 
 describe('Chart 手機版測試', () => {
@@ -146,5 +180,112 @@ describe('Chart 匯出測試', () => {
     expect(titleInput).toHaveValue('');
     expect(saveSvgAsPng).toHaveBeenCalledTimes(1);
     expect(saveSvgAsPng).toHaveBeenCalledWith(svgElement, '未命名', { scale: expect.closeTo(0.909, 3) }); // 100/110
+  });
+});
+
+describe('Chart', () => {
+  it('新增失敗後按儲存重試', async () => {
+    vi.mocked(createFileId).mockReturnValueOnce('file-1');
+    vi.mocked(createFileId).mockReturnValueOnce('file-2');
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'timeout', message: '操作超過 15000 毫秒沒有回應' },
+    });
+
+    renderRoute('/chart', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', 'file-1', expect.anything());
+    const toast = screen.getByRole('alert');
+    await waitFor(() => {
+      expect(toast).toHaveTextContent('新增還沒完成，請確認網路連線後按儲存再試一次');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+
+    expect(saveFile).toHaveBeenNthCalledWith(2, 'abc', 'file-1', expect.anything());
+    await waitFor(() => {
+      expect(toast).toBeEmptyDOMElement();
+      expect(screen.queryByRole('button', { name: '關閉錯誤訊息' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('開舊檔 not-found', async () => {
+    vi.mocked(getFile).mockResolvedValueOnce({ ok: false, error: { code: 'not-found', message: '檔案找不到' } });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    expect(await screen.findByText('測試檔案')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Files' })).toHaveTextContent('Files');
+    expect(screen.getByRole('alert')).toHaveTextContent('檔案不存在');
+  });
+
+  it('開舊檔其他錯誤', async () => {
+    vi.mocked(getFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    expect(await screen.findByText('測試檔案')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Files' })).toHaveTextContent('Files');
+    expect(screen.getByRole('alert')).toHaveTextContent('開啟檔案失敗，請稍後再試');
+  });
+
+  it('存檔失敗後重試成功', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    const uploadBtn = screen.getByRole('button', { name: 'upload' });
+    fireEvent.click(uploadBtn);
+
+    expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', '123', expect.anything());
+    const toast = screen.getByRole('alert');
+    await waitFor(() => {
+      expect(toast).toHaveTextContent('儲存失敗，請稍後再試');
+      expect(screen.getByRole('button', { name: '關閉錯誤訊息' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(uploadBtn);
+
+    expect(saveFile).toHaveBeenNthCalledWith(2, 'abc', '123', expect.anything());
+    await waitFor(() => {
+      expect(toast).toBeEmptyDOMElement();
+      expect(screen.queryByRole('button', { name: '關閉錯誤訊息' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('存檔逾時', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'timeout', message: '操作超過 15000 毫秒沒有回應' },
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('儲存還沒完成，請確認網路連線後再儲存一次');
+    });
+  });
+
+  it('存檔一般失敗的訊息', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
+    });
   });
 });

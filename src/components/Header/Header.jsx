@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { USER_STATUS } from '@/redux/userSlice';
 import { logout } from '@/firebase/auth';
 import { useLoading } from '@/components/Loading/LoadingContext';
+import { useToast } from '@/components/Toast/ToastContext';
 import AuthModal from './AuthModal';
 import { AUTH_VIEWS } from './authViews';
 
@@ -16,7 +17,9 @@ import closeIcon from './images/close.png';
 
 const Header = () => {
   const location = useLocation();
+
   const { showLoading, hideLoading } = useLoading();
+  const { showToast, hideToast } = useToast();
 
   const { status } = useSelector((state) => state.user);
 
@@ -26,12 +29,14 @@ const Header = () => {
   async function handleLogout() {
     const loadingMessage = '登出中，請稍候...';
     showLoading(loadingMessage);
+    hideToast();
     const result = await logout();
     if (result.ok) {
       setAuthView(AUTH_VIEWS.NOT_DISPLAY);
       setIsMenuOpen(false);
     } else {
       console.error(result);
+      showToast('登出失敗，請稍後再試');
     }
     hideLoading(loadingMessage);
   }

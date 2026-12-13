@@ -10,6 +10,7 @@ import { openChart, selectShapes } from '@/redux/chartSlice';
 import { createFileId, getFile, saveFile } from '@/firebase/database';
 import { uploadImg } from '@/firebase/storage';
 import { useLoading } from '@/components/Loading/LoadingContext';
+import { useToast } from '@/components/Toast/ToastContext';
 import CanvasToolBar from './components/CanvasToolBar/CanvasToolBar';
 import Canvas from './components/Canvas/Canvas';
 import ToolProvider from './components/Tool/ToolProvider';
@@ -27,6 +28,7 @@ const Chart = () => {
   const { chartId } = useParams();
 
   const { showLoading, hideLoading } = useLoading();
+  const { showToast, hideToast } = useToast();
 
   const canvasRef = useRef(null);
   // 建立的 fileId
@@ -37,6 +39,8 @@ const Chart = () => {
   const isSavingFileRef = useRef(false);
   // 元件是否已被移除 (離開頁面)，新增完成後用來判斷要不要跳頁
   const isUnmountedRef = useRef(false);
+  // 紀錄新增失敗的 fileId，重試時沿用：Firebase 逾時的寫入可能之後才完成，用同一個 id 才不會多出重複的檔案
+  const failedFileIdRef = useRef(null);
 
   const [zoom, setZoom] = useState(100);
   const [title, setTitle] = useState('');
@@ -68,11 +72,18 @@ const Chart = () => {
   }
 
   async function handleUpload() {
+    if (!chartId) {
+      hideToast();
+      addNewFile();
+      return;
+    }
+
     if (isSavingFileRef.current) return;
     isSavingFileRef.current = true;
 
     const loadingMessage = '資料儲存中，請稍候...';
     showLoading(loadingMessage);
+    hideToast();
 
     // 存檔
     const today = new Date();
@@ -82,7 +93,12 @@ const Chart = () => {
       updateTime: today.getTime(),
     });
     if (!result.ok) {
-      // TODO: 失敗，是否要顯示錯誤訊息？
+      console.error(result);
+      if (result.error.code === 'timeout') {
+        showToast('儲存還沒完成，請確認網路連線後再儲存一次');
+      } else {
+        showToast('儲存失敗，請稍後再試');
+      }
       hideLoading(loadingMessage);
       isSavingFileRef.current = false;
       return;
@@ -123,7 +139,7 @@ const Chart = () => {
     showLoading(loadingMessage);
 
     // 產生檔案 id
-    const fileId = createFileId(uid);
+    const fileId = failedFileIdRef.current ?? createFileId(uid);
     createdFileIdRef.current = fileId;
 
     // 存檔
@@ -135,11 +151,18 @@ const Chart = () => {
       updateTime: today.getTime(),
     });
     if (!result.ok) {
-      // TODO: 失敗，是否要顯示錯誤訊息？
+      console.error(result);
+      failedFileIdRef.current = fileId;
+      if (result.error.code === 'timeout') {
+        showToast('新增還沒完成，請確認網路連線後按儲存再試一次');
+      } else {
+        showToast('新增失敗，請稍後按儲存再試一次');
+      }
       isAddingFileRef.current = false;
       hideLoading(loadingMessage);
       return;
     }
+    failedFileIdRef.current = null;
 
     await uploadThumbnail(fileId);
 
@@ -178,7 +201,13 @@ const Chart = () => {
         setTitle(result.data.title);
         dispatch(openChart(result.data.data));
       } else {
+        console.error(result);
         navigate('/files', { replace: true });
+        if (result.error.code === 'not-found') {
+          showToast('檔案不存在');
+        } else {
+          showToast('開啟檔案失敗，請稍後再試');
+        }
       }
       hideLoading(loadingMessage);
     }
@@ -195,7 +224,7 @@ const Chart = () => {
       ignore = true;
       hideLoading(loadingMessage);
     };
-  }, [status, uid, chartId, showLoading, hideLoading, dispatch, navigate]);
+  }, [status, uid, chartId, showLoading, hideLoading, showToast, hideToast, dispatch, navigate]);
 
   useEffect(() => {
     if (status !== USER_STATUS.GUEST) return;

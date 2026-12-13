@@ -1,7 +1,7 @@
 import { getStorage, uploadString, deleteObject, ref, getDownloadURL } from 'firebase/storage';
 
 import { app } from './app';
-import { toErrorResult } from './utils';
+import { toErrorResult, withTimeout } from './utils';
 
 const storage = getStorage(app);
 
@@ -11,7 +11,8 @@ function getStorageRef(uid, fileId) {
 
 async function uploadImg(uid, fileId, dataUrl) {
   try {
-    await uploadString(getStorageRef(uid, fileId), dataUrl, 'data_url');
+    const promise = uploadString(getStorageRef(uid, fileId), dataUrl, 'data_url');
+    await withTimeout(promise);
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
@@ -29,7 +30,8 @@ async function getImg(uid, fileId) {
 
 async function deleteImg(uid, fileId) {
   try {
-    await deleteObject(getStorageRef(uid, fileId));
+    const promise = deleteObject(getStorageRef(uid, fileId));
+    await withTimeout(promise);
     return { ok: true, error: null };
   } catch (error) {
     return toErrorResult(error);
