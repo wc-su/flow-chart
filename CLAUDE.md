@@ -40,5 +40,6 @@ React 19 · Vite · Redux Toolkit + redux-undo · React Router v7 · Firebase ·
 - 畫圖、拖曳、縮放時，移動不到 4px (螢幕座標) 當作點一下，畫圖不建立圖形、保留工具；拖曳、縮放不改變圖形、不寫入歷史。畫圖、縮放時，一般圖形的寬高、flowline 的長度最小撐到 24，超出畫布時往另一側撐
 - redux-undo 的 filter 只收 `init`、`deleteShape`、`endDraw`；`draw`、`moveShape`、`resizeShape` 是過程中的即時更新、`normalizeShape` 更新圖形，但不記入歷史，都不能放進 filter
 - undo、redo 一律用 `undoChart`、`redoChart`，不直接 dispatch `ActionCreators.undo()`、`redo()`：改變了誰就選誰，圖形消失就不選
-- Firebase 函式 (src/firebase/) 一律回傳 { ok, error }，有回傳資料的函式才加 data；錯誤統一用 utils.js 的 toErrorResult
-- 登入狀態只由 App 的 watchAuthState 透過 authStateChanged 更新，元件不直接 dispatch；status 是 unknown (還在確認)、loggedIn (登入)、guest (訪客)，需要登入的頁面在 unknown 時先等待
+- Firebase 函式 (src/firebase/) 一律回傳 `{ ok, error }`，有回傳資料的函式才加 `data`；錯誤統一用 `utils.js` 的 `toErrorResult`
+- 登入狀態只由 App 的 `watchAuthState` 透過 `authStateChanged` 更新，元件不直接 `dispatch`；status 是 unknown (還在確認)、loggedIn (登入)、guest (訪客)，需要登入的頁面在 unknown 時先等待
+- 錯誤訊息只有一則 (新的取代舊的)，只由使用者關閉；使用者主動的操作開始時 (和 `showLoading` 同時) 先 `hideToast`；進頁面自動執行的操作不清錯誤訊息，跳頁前顯示的訊息才不會被清掉
