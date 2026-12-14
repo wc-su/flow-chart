@@ -194,17 +194,16 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', 'file-1', expect.anything());
-    const toast = screen.getByRole('alert');
     await waitFor(() => {
-      expect(toast).toHaveTextContent('新增還沒完成，請確認網路連線後按儲存再試一次');
+      expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', 'file-1', expect.anything());
+      expect(screen.getByRole('alert')).toHaveTextContent('新增還沒完成，請確認網路連線後按儲存再試一次');
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'upload' }));
 
     expect(saveFile).toHaveBeenNthCalledWith(2, 'abc', 'file-1', expect.anything());
     await waitFor(() => {
-      expect(toast).toBeEmptyDOMElement();
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
       expect(screen.queryByRole('button', { name: '關閉錯誤訊息' })).not.toBeInTheDocument();
     });
   });
@@ -240,7 +239,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    const uploadBtn = screen.getByRole('button', { name: 'upload' });
+    const uploadBtn = await screen.findByRole('button', { name: 'upload' });
     fireEvent.click(uploadBtn);
 
     expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', '123', expect.anything());
@@ -267,7 +266,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'upload' }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存還沒完成，請確認網路連線後再儲存一次');
@@ -282,7 +281,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'upload' }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
@@ -291,10 +290,10 @@ describe('Chart 錯誤訊息', () => {
 });
 
 describe('Chart 標題', () => {
-  it('沒有名稱時是「未命名」', () => {
+  it('沒有名稱時是「未命名」', async () => {
     renderRoute('/chart');
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('未命名');
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('未命名');
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
   });
 
