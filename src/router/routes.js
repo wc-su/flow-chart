@@ -1,7 +1,5 @@
 import RootLayout from '@/layouts/RootLayout';
 import Home from '@/pages/Home/Home';
-import Files from '@/pages/Files/Files';
-import Chart from '@/pages/Chart/Chart';
 import NotFound from '@/pages/NotFound';
 import RootErrorBoundary from '@/components/RootErrorBoundary';
 
@@ -10,6 +8,7 @@ const routes = [
     path: '/',
     ErrorBoundary: RootErrorBoundary,
     Component: RootLayout,
+    HydrateFallback: () => null,
     children: [
       {
         index: true,
@@ -17,11 +16,17 @@ const routes = [
       },
       {
         path: 'files',
-        Component: Files,
+        lazy: async () => {
+          const mod = await import('@/pages/Files/Files');
+          return { Component: mod.default };
+        },
       },
       {
         path: 'chart/:chartId?',
-        Component: Chart,
+        lazy: async () => {
+          const mod = await import('@/pages/Chart/Chart');
+          return { Component: mod.default };
+        },
       },
       {
         path: '*',
