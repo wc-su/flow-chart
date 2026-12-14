@@ -96,9 +96,10 @@ const Files = () => {
               <span className="files__itemAddImg" aria-hidden="true"></span>
             </Link>
           )}
-          {files?.map((item) => {
-            return <FileItem key={item.fileId} uid={uid} item={item} onDelete={handleDeleteFile} />;
-          })}
+          {status === USER_STATUS.LOGGED_IN &&
+            files?.map((item) => {
+              return <FileItem key={item.fileId} uid={uid} item={item} onDelete={handleDeleteFile} />;
+            })}
         </div>
       </div>
     </>
