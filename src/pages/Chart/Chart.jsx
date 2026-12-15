@@ -45,6 +45,7 @@ const Chart = () => {
   const [zoom, setZoom] = useState(100);
   const [title, setTitle] = useState('');
   const [isExporting, setIsExporting] = useState(false);
+  const [savedData, setSavedData] = useState(null);
 
   const { status, user } = useSelector((state) => state.user);
   const isLoggedIn = status === USER_STATUS.LOGGED_IN;
@@ -52,7 +53,12 @@ const Chart = () => {
 
   const shapes = useSelector(selectShapes);
 
-  const displayTitle = title || '未命名';
+  const trimmedTitle = title.trim();
+  const displayTitle = trimmedTitle || '未命名';
+
+  const hasUnsavedChanges = !(isLoggedIn && savedData
+    ? trimmedTitle === savedData.title && shapes === savedData.shapes
+    : shapes.length === 0);
 
   async function uploadThumbnail(fileId) {
     // 先讓 DOM 拿掉選取框再複製；不用 flushSync 的話，React 會在複製之後才更新
@@ -90,7 +96,7 @@ const Chart = () => {
     // 存檔
     const today = new Date();
     const result = await saveFile(uid, chartId, {
-      title,
+      title: trimmedTitle,
       data: shapes,
       updateTime: today.getTime(),
     });
@@ -105,6 +111,7 @@ const Chart = () => {
       isSavingFileRef.current = false;
       return;
     }
+    setSavedData({ title: trimmedTitle, shapes });
 
     await uploadThumbnail(chartId);
 
@@ -147,7 +154,7 @@ const Chart = () => {
     // 存檔
     const today = new Date();
     const result = await saveFile(uid, fileId, {
-      title,
+      title: trimmedTitle,
       data: shapes,
       createTime: today.getTime(),
       updateTime: today.getTime(),
@@ -164,6 +171,7 @@ const Chart = () => {
       hideLoading(loadingMessage);
       return;
     }
+    setSavedData({ title: trimmedTitle, shapes });
     failedFileIdRef.current = null;
 
     await uploadThumbnail(fileId);
@@ -202,6 +210,7 @@ const Chart = () => {
       if (result.ok) {
         setTitle(result.data.title);
         dispatch(openChart(result.data.data));
+        setSavedData({ title: result.data.title, shapes: result.data.data });
       } else {
         console.error(result);
         navigate('/files', { replace: true });
@@ -234,6 +243,7 @@ const Chart = () => {
     function resetChart() {
       dispatch(openChart([]));
       setTitle('');
+      setSavedData(null);
       navigate('/chart', { replace: true });
     }
 
@@ -241,6 +251,19 @@ const Chart = () => {
       resetChart();
     }
   }, [chartId, status, dispatch, navigate]);
+
+  useEffect(() => {
+    function handleBeforeUnload(e) {
+      e.preventDefault();
+    }
+
+    if (hasUnsavedChanges) {
+      window.addEventListener('beforeunload', handleBeforeUnload);
+    }
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [hasUnsavedChanges]);
 
   return (
     <>

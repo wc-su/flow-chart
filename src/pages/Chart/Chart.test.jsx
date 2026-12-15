@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import * as rdd from 'react-device-detect';
@@ -9,8 +9,10 @@ import { saveSvgAsPng } from 'save-svg-as-png';
 import routes from '@/router/routes';
 import { makeStore } from '@/redux/store';
 import { userActions } from '@/redux/userSlice';
+import { chartActions, openChart } from '@/redux/chartSlice';
 import { saveFile, getFile, getFiles, createFileId } from '@/firebase/database';
 import { getImg } from '@/firebase/storage';
+import { SHAPE_TYPE } from '@/utils/shape';
 
 vi.mock('react-device-detect', () => ({
   get isMobile() {
@@ -34,6 +36,38 @@ vi.mock('@/firebase/storage', () => ({
   getImg: vi.fn(),
 }));
 
+const generateShape = ({ startX, startY, endX, endY, x, y, type, ...rest }) => ({
+  id: 'test-uuid',
+  startX: startX,
+  startY: startY,
+  endX: endX,
+  endY: endY,
+  x: x,
+  y: y,
+  width: Math.abs(endX - startX),
+  height: Math.abs(endY - startY),
+  type: type,
+  style: {
+    fill: '#FFFFFF',
+    fillOpacity: '0',
+    stroke: '#000000',
+    strokeWidth: '1.3',
+    strokeMiterlimit: 10,
+    strokeDasharray: '0',
+  },
+  cursor: 'move',
+  pointerEvents: 'all',
+  display: 'block',
+  ...rest,
+});
+
+// 模擬要離開頁面，回傳有沒有被擋下來
+const isLeaveBlocked = () => {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+};
+
 // 用指定的網址畫出整個 App
 const renderRoute = (url, { user = null, isMobile = false } = {}) => {
   vi.spyOn(rdd, 'isMobile', 'get').mockReturnValue(isMobile);
@@ -49,7 +83,7 @@ const renderRoute = (url, { user = null, isMobile = false } = {}) => {
     </Provider>
   );
 
-  return { container };
+  return { container, store };
 };
 
 beforeEach(() => {
@@ -68,7 +102,16 @@ beforeEach(() => {
     ],
     error: null,
   });
-  vi.mocked(getFile).mockResolvedValue({ ok: true, data: { title: '', data: [] }, error: null });
+  vi.mocked(getFile).mockResolvedValue({
+    ok: true,
+    data: {
+      title: '測試資料',
+      data: [
+        generateShape({ startX: 100, startY: 200, endX: 150, endY: 400, x: 100, y: 200, type: SHAPE_TYPE.PROCESS }),
+      ],
+    },
+    error: null,
+  });
   vi.mocked(getImg).mockResolvedValue({
     ok: false,
     error: { code: 'storage/unknown', message: 'An unknown error occurred.' },
@@ -313,5 +356,162 @@ describe('Chart 標題', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('測試檔案');
       expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試檔案');
     });
+  });
+});
+
+describe('Chart 離頁提醒', () => {
+  it('訪客，畫布是空的', async () => {
+    const { store } = renderRoute('/chart');
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
+
+    expect(store.getState().chart.present.shapes).toHaveLength(0);
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('訪客，畫布上有圖形', async () => {
+    const { store } = renderRoute('/chart');
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
+
+    act(() => {
+      store.dispatch(
+        openChart([
+          generateShape({ startX: 100, startY: 200, endX: 150, endY: 400, x: 100, y: 200, type: SHAPE_TYPE.PROCESS }),
+        ])
+      );
+    });
+    expect(store.getState().chart.present.shapes).toHaveLength(1);
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，開舊檔還在讀取 (getFile 一直不回傳)', async () => {
+    vi.mocked(getFile).mockReturnValueOnce(new Promise(() => {}));
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，開舊檔完成，沒有修改', async () => {
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，開舊檔後只改名稱', async () => {
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
+    expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，開有圖形的舊檔，把圖形全部清掉', async () => {
+    const { store } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    act(() => {
+      store.dispatch(chartActions.setSelection({ selectedId: 'test-uuid', activeHandle: '' }));
+      store.dispatch(chartActions.deleteShape());
+    });
+    expect(store.getState().chart.present.shapes).toHaveLength(0);
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，改名稱後存檔成功', async () => {
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
+    expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，名稱前後加空白後存檔：saveFile 收到的是 trim 過的名稱', async () => {
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: '   test   ' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    await waitFor(() =>
+      expect(saveFile).toHaveBeenCalledWith('abc', '123', expect.objectContaining({ title: 'test' }))
+    );
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，改名稱後存檔失敗', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+
+    fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
+    expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
+
+    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
+    });
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，進 /chart 新增成功後改名稱', async () => {
+    renderRoute('/chart', { user: { uid: 'abc', email: 'test@example.com' } });
+    await waitFor(() => expect(saveFile).toHaveBeenCalled());
+
+    fireEvent.change(await screen.findByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，新增失敗，畫布是空的', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    const { store } = renderRoute('/chart', { user: { uid: 'abc', email: 'test@example.com' } });
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('新增失敗，請稍後按儲存再試一次');
+    });
+    expect(store.getState().chart.present.shapes).toHaveLength(0);
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，新增失敗後畫布上有圖形', async () => {
+    vi.mocked(saveFile).mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'unavailable', message: 'Failed to get document because the client is offline.' },
+    });
+
+    const { store } = renderRoute('/chart', { user: { uid: 'abc', email: 'test@example.com' } });
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('新增失敗，請稍後按儲存再試一次');
+    });
+
+    act(() => {
+      store.dispatch(chartActions.startDraw(100, 100, SHAPE_TYPE.DECISION));
+      const shapes = store.getState().chart.present.shapes;
+      const id = shapes[shapes.length - 1].id;
+      store.dispatch(chartActions.draw({ x: 150, y: 200 }));
+      store.dispatch(chartActions.endDraw({ id }));
+    });
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
   });
 });
