@@ -23,6 +23,11 @@ const MIN_ZOOM = 50;
 const MAX_ZOOM = 300;
 const ZOOM_STEP = 10;
 
+// 陣列不同，但裡面的圖形都是同一個時，也算沒有修改 (例如畫了圖形又刪除)
+function hasSameShapes(a, b) {
+  return a.length === b.length && a.every((shape, i) => shape === b[i]);
+}
+
 const Chart = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -60,7 +65,7 @@ const Chart = () => {
   const displayTitle = trimmedTitle || '未命名';
 
   const hasUnsavedChanges = !(isLoggedIn && savedData
-    ? trimmedTitle === savedData.title && shapes === savedData.shapes
+    ? trimmedTitle === savedData.title && hasSameShapes(shapes, savedData.shapes)
     : shapes.length === 0);
 
   // Chart 裡程式執行的跳頁都有用 { replace: true }，不需要擋；使用者操作的跳頁不要用 replace，否則會漏擋
