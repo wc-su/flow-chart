@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import Header from '@/components/Header/Header';
 import LoadingProvider from '@/components/Loading/LoadingProvider';
 import ToastProvider from '@/components/Toast/ToastProvider';
+import UnsavedChangesProvider from '@/components/UnsavedChanges/UnsavedChangesProvider';
 
 import './RootLayout.scss';
 
@@ -13,10 +14,12 @@ const RootLayout = () => {
   return (
     <LoadingProvider>
       <ToastProvider>
-        <div className={clsx('rootLayout', isChartPage && 'rootLayout--fixedHeight')}>
-          <Header />
-          <Outlet />
-        </div>
+        <UnsavedChangesProvider>
+          <div className={clsx('rootLayout', isChartPage && 'rootLayout--fixedHeight')}>
+            <Header />
+            <Outlet />
+          </div>
+        </UnsavedChangesProvider>
       </ToastProvider>
     </LoadingProvider>
   );

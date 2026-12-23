@@ -1,0 +1,50 @@
+@use '@/styles/color' as colors;
+
+.confirmModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(colors.$black, 0.3);
+  z-index: 50;
+}
+.confirmModal__container {
+  width: 300px;
+  margin: 150px auto;
+  background-color: colors.$white;
+  border-radius: 10px;
+  padding: 40px 20px;
+}
+.confirmModal__img {
+  display: block;
+  margin: 0 auto;
+}
+.confirmModal__msg {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  white-space: pre-line;
+  margin-top: 12px;
+}
+.confirmModal__btnWrap {
+  margin-top: 35px;
+  display: flex;
+  gap: 12px;
+}
+.confirmModal__btn {
+  flex: 1;
+  border-radius: 100px;
+  padding: 8px 2px;
+}
+.confirmModal__btn--confirm {
+  background-color: colors.$gray-100;
+  transition: background-color 0.3s;
+  &:hover {
+    background-color: colors.$gray-300;
+  }
+}
+.confirmModal__btn--cancel {
+  background-color: colors.$secondary;
+  transition: background-color 0.3s;
+  &:hover {
+    background-color: colors.$confirmModal-cancel-hover;
+  }
+}

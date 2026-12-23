@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useEffectEvent } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link, useParams, useNavigate } from 'react-router';
+import { Link, useParams, useNavigate, useBlocker, NavigationType } from 'react-router';
 import { isMobile } from 'react-device-detect';
 import { saveSvgAsPng, svgAsPngUri } from 'save-svg-as-png';
 import { flushSync } from 'react-dom';
@@ -11,9 +11,11 @@ import { createFileId, getFile, saveFile } from '@/firebase/database';
 import { uploadImg } from '@/firebase/storage';
 import { useLoading } from '@/components/Loading/LoadingContext';
 import { useToast } from '@/components/Toast/ToastContext';
+import { useUnsavedChanges } from '@/components/UnsavedChanges/UnsavedChangesContext';
 import CanvasToolBar from './components/CanvasToolBar/CanvasToolBar';
 import Canvas from './components/Canvas/Canvas';
 import ToolProvider from './components/Tool/ToolProvider';
+import ConfirmModal from '@/components/ConfirmModal/ConfirmModal';
 
 import './Chart.scss';
 
@@ -29,6 +31,7 @@ const Chart = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { showToast, hideToast } = useToast();
+  const { setHasUnsavedChanges } = useUnsavedChanges();
 
   const canvasRef = useRef(null);
   // 建立的 fileId
@@ -59,6 +62,9 @@ const Chart = () => {
   const hasUnsavedChanges = !(isLoggedIn && savedData
     ? trimmedTitle === savedData.title && shapes === savedData.shapes
     : shapes.length === 0);
+
+  // Chart 裡程式執行的跳頁都有用 { replace: true }，不需要擋；使用者操作的跳頁不要用 replace，否則會漏擋
+  const blocker = useBlocker(({ historyAction }) => hasUnsavedChanges && historyAction !== NavigationType.Replace);
 
   async function uploadThumbnail(fileId) {
     // 先讓 DOM 拿掉選取框再複製；不用 flushSync 的話，React 會在複製之後才更新
@@ -265,6 +271,11 @@ const Chart = () => {
     };
   }, [hasUnsavedChanges]);
 
+  useEffect(() => {
+    setHasUnsavedChanges(hasUnsavedChanges);
+    return () => setHasUnsavedChanges(false);
+  }, [hasUnsavedChanges, setHasUnsavedChanges]);
+
   return (
     <>
       <title>{`${displayTitle} | FlowChart`}</title>
@@ -299,6 +310,15 @@ const Chart = () => {
           </ToolProvider>
         )}
       </main>
+      {blocker.state === 'blocked' && (
+        <ConfirmModal
+          message={'還有沒存的變更，\n確定要離開嗎？'}
+          confirmText="確定"
+          cancelText="取消"
+          onConfirm={() => blocker.proceed()}
+          onCancel={() => blocker.reset()}
+        ></ConfirmModal>
+      )}
     </>
   );
 };
