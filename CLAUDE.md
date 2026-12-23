@@ -43,3 +43,4 @@ React 19 · Vite · Redux Toolkit + redux-undo · React Router v7 · Firebase ·
 - Firebase 函式 (src/firebase/) 一律回傳 `{ ok, error }`，有回傳資料的函式才加 `data`；錯誤統一用 `utils.js` 的 `toErrorResult`
 - 登入狀態只由 App 的 `watchAuthState` 透過 `authStateChanged` 更新，元件不直接 `dispatch`；status 是 unknown (還在確認)、loggedIn (登入)、guest (訪客)，需要登入的頁面在 unknown 時先等待
 - 錯誤訊息只有一則 (新的取代舊的)，只由使用者關閉；使用者主動的操作開始時 (和 `showLoading` 同時) 先 `hideToast`；進頁面自動執行的操作不清錯誤訊息，跳頁前顯示的訊息才不會被清掉
+- Chart 裡程式自己的跳頁一律用 `{ replace: true }`，離頁提醒不會擋；使用者操作的跳頁不用 `replace`，否則有沒存的變更時不會提醒

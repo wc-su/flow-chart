@@ -7,8 +7,10 @@ import { USER_STATUS } from '@/redux/userSlice';
 import { logout } from '@/firebase/auth';
 import { useLoading } from '@/components/Loading/LoadingContext';
 import { useToast } from '@/components/Toast/ToastContext';
+import { useUnsavedChanges } from '@/components/UnsavedChanges/UnsavedChangesContext';
 import AuthModal from './AuthModal';
 import { AUTH_VIEWS } from './authViews';
+import ConfirmModal from '@/components/ConfirmModal/ConfirmModal';
 
 import './Header.scss';
 
@@ -20,11 +22,21 @@ const Header = () => {
 
   const { showLoading, hideLoading } = useLoading();
   const { showToast, hideToast } = useToast();
+  const { hasUnsavedChanges } = useUnsavedChanges();
 
   const { status } = useSelector((state) => state.user);
 
   const [authView, setAuthView] = useState(AUTH_VIEWS.NOT_DISPLAY);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
+  function handleLogoutClick() {
+    if (hasUnsavedChanges) {
+      setIsLogoutModalOpen(true);
+    } else {
+      handleLogout();
+    }
+  }
 
   async function handleLogout() {
     const loadingMessage = '登出中，請稍候...';
@@ -84,7 +96,7 @@ const Header = () => {
                   </NavLink>
                 </li>
                 <li className="header-menu__item">
-                  <button type="button" className="header-menu__action" onClick={handleLogout}>
+                  <button type="button" className="header-menu__action" onClick={handleLogoutClick}>
                     Log Out
                   </button>
                 </li>
@@ -109,6 +121,18 @@ const Header = () => {
       </div>
       {authView !== AUTH_VIEWS.NOT_DISPLAY && (
         <AuthModal authView={authView} setAuthView={setAuthView} setIsMenuOpen={setIsMenuOpen} />
+      )}
+      {isLogoutModalOpen && (
+        <ConfirmModal
+          message={'還有沒存的變更，\n確定要登出嗎？'}
+          confirmText="確定"
+          cancelText="取消"
+          onConfirm={() => {
+            setIsLogoutModalOpen(false);
+            handleLogout();
+          }}
+          onCancel={() => setIsLogoutModalOpen(false)}
+        ></ConfirmModal>
       )}
     </header>
   );
