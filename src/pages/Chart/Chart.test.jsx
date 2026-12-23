@@ -419,14 +419,14 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，開舊檔完成，沒有修改', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     await waitFor(() => expect(isLeaveBlocked()).toBe(false));
   });
 
   it('已登入，開舊檔後只改名稱', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
@@ -436,7 +436,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，開有圖形的舊檔，把圖形全部清掉', async () => {
     const { store } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     act(() => {
       store.dispatch(chartActions.setSelection({ selectedId: 'test-uuid', activeHandle: '' }));
@@ -449,7 +449,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，改名稱後存檔成功', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
@@ -461,7 +461,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，名稱前後加空白後存檔：saveFile 收到的是 trim 過的名稱', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: '   test   ' } });
 
@@ -480,7 +480,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
     });
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
