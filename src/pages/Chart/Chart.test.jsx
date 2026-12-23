@@ -100,6 +100,15 @@ const renderWithUnsavedChanges = async () => {
   return { store, router };
 };
 
+// 畫一個圖形，回傳它的 id
+const drawShape = (store) => {
+  store.dispatch(chartActions.startDraw(200, 200, SHAPE_TYPE.DECISION));
+  const id = store.getState().chart.present.shapes.at(-1).id;
+  store.dispatch(chartActions.draw({ x: 260, y: 270 }));
+  store.dispatch(chartActions.endDraw({ id }));
+  return id;
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(saveFile).mockResolvedValue({ ok: true, error: null });
@@ -410,14 +419,14 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，開舊檔完成，沒有修改', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     await waitFor(() => expect(isLeaveBlocked()).toBe(false));
   });
 
   it('已登入，開舊檔後只改名稱', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
@@ -427,7 +436,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，開有圖形的舊檔，把圖形全部清掉', async () => {
     const { store } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     act(() => {
       store.dispatch(chartActions.setSelection({ selectedId: 'test-uuid', activeHandle: '' }));
@@ -440,7 +449,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，改名稱後存檔成功', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
@@ -452,7 +461,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
   it('已登入，名稱前後加空白後存檔：saveFile 收到的是 trim 過的名稱', async () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: '   test   ' } });
 
@@ -471,7 +480,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
     });
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
-    expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('測試資料');
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
@@ -525,6 +534,37 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
       const id = shapes[shapes.length - 1].id;
       store.dispatch(chartActions.draw({ x: 150, y: 200 }));
       store.dispatch(chartActions.endDraw({ id }));
+    });
+
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+
+  it('已登入，開舊檔後畫圖形再刪除', async () => {
+    const { store } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+
+    let shapeId;
+    act(() => {
+      shapeId = drawShape(store);
+    });
+    await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+
+    act(() => {
+      store.dispatch(chartActions.setSelection({ selectedId: shapeId, activeHandle: '' }));
+      store.dispatch(chartActions.deleteShape());
+    });
+    await waitFor(() => expect(isLeaveBlocked()).toBe(false));
+  });
+
+  it('已登入，開舊檔後刪掉原本的圖形，再畫一個', async () => {
+    const { store } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(chartActions.setSelection({ selectedId: 'test-uuid', activeHandle: '' }));
+      store.dispatch(chartActions.deleteShape());
+
+      drawShape(store);
     });
 
     await waitFor(() => expect(isLeaveBlocked()).toBe(true));
