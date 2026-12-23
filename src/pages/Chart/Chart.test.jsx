@@ -13,6 +13,7 @@ import { chartActions, openChart } from '@/redux/chartSlice';
 import { saveFile, getFile, getFiles, createFileId } from '@/firebase/database';
 import { getImg } from '@/firebase/storage';
 import { SHAPE_TYPE } from '@/utils/shape';
+import { logout } from '@/firebase/auth';
 
 vi.mock('react-device-detect', () => ({
   get isMobile() {
@@ -34,6 +35,9 @@ vi.mock('@/firebase/storage', () => ({
   uploadImg: vi.fn(),
   deleteImg: vi.fn(),
   getImg: vi.fn(),
+}));
+vi.mock('@/firebase/auth', () => ({
+  logout: vi.fn(),
 }));
 
 const generateShape = ({ startX, startY, endX, endY, x, y, type, ...rest }) => ({
@@ -83,7 +87,17 @@ const renderRoute = (url, { user = null, isMobile = false } = {}) => {
     </Provider>
   );
 
-  return { container, store };
+  return { container, store, router };
+};
+
+// 開舊檔並改名稱，讓畫面上有沒存的變更
+const renderWithUnsavedChanges = async () => {
+  const { store, router } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+  expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+
+  fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
+
+  return { store, router };
 };
 
 beforeEach(() => {
@@ -116,6 +130,7 @@ beforeEach(() => {
     ok: false,
     error: { code: 'storage/unknown', message: 'An unknown error occurred.' },
   });
+  vi.mocked(logout).mockResolvedValue({ ok: true, error: null });
 });
 
 describe('Chart 手機版測試', () => {
@@ -359,7 +374,7 @@ describe('Chart 標題', () => {
   });
 });
 
-describe('Chart 離頁提醒', () => {
+describe('Chart 關閉或重新整理頁面前提醒', () => {
   it('訪客，畫布是空的', async () => {
     const { store } = renderRoute('/chart');
     expect(await screen.findByRole('textbox', { name: '檔案名稱' })).toHaveValue('');
@@ -513,5 +528,124 @@ describe('Chart 離頁提醒', () => {
     });
 
     await waitFor(() => expect(isLeaveBlocked()).toBe(true));
+  });
+});
+
+describe('Chart 在網站內換頁前確認', () => {
+  it('有變更時點 Header 的 Files，出現確認框', async () => {
+    await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+
+    expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
+  });
+
+  it('確認框按取消，留在 Chart', async () => {
+    const { router } = await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '取消' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.navigation.state).toBe('idle'); // 沒有正在換頁
+    expect(router.state.location.pathname).toBe('/chart/123');
+  });
+
+  it('確認框點背景，留在 Chart', async () => {
+    const { router } = await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('dialog'));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.navigation.state).toBe('idle');
+    expect(router.state.location.pathname).toBe('/chart/123');
+  });
+
+  it('有變更時按工具列的回到 Files，出現確認框', async () => {
+    await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('button', { name: 'back Files' }));
+
+    expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
+  });
+
+  it('沒修改時點 Header 的 Files，直接換頁', async () => {
+    const { router } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/files'));
+  });
+});
+
+describe('Chart 登出前確認', () => {
+  it('有變更時按登出，出現確認框，還沒登出', async () => {
+    await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+
+    expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('確認框按取消，不登出', async () => {
+    await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '取消' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  it('確認框按確定，登出後不再出現確認框', async () => {
+    const { store, router } = await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
+
+    vi.mocked(logout).mockImplementationOnce(async () => {
+      store.dispatch(userActions.authStateChanged(null));
+      return { ok: true, error: null };
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '確定' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chart'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('沒修改時按登出，直接登出', async () => {
+    renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+  });
+
+  it('有變更時離開到 Files，再按登出，直接登出', async () => {
+    const { router } = await renderWithUnsavedChanges();
+
+    fireEvent.click(screen.getByRole('button', { name: 'back Files' }));
+    fireEvent.click(screen.getByRole('button', { name: '確定' }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/files'));
+    expect(await screen.findByText('測試檔案')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   });
 });
