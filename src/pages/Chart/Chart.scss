@@ -43,6 +43,10 @@
   color: colors.$primary;
   line-height: 2;
 }
+.chart-prompt__action {
+  min-height: 45px; // 按鈕的高度，還沒顯示按鈕時先留位置
+  margin-top: 16px;
+}
 .chart-prompt__link {
   display: block;
   text-decoration: none;
@@ -53,5 +57,19 @@
   background-color: colors.$secondary;
   border-radius: 8px;
   padding: 10px;
-  margin: 16px auto 0; // 左右 auto 會水平置中
+  margin: 0 auto; // 水平置中
+  @media (prefers-reduced-motion: no-preference) {
+    animation: chart-prompt-fadeInUp 0.3s ease-out;
+  }
+}
+
+@keyframes chart-prompt-fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }

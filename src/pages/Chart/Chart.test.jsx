@@ -158,6 +158,18 @@ describe('Chart 手機版測試', () => {
     expect(await screen.findByText('Sorry!')).toBeInTheDocument(); // 先確認畫面畫出來了
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument(); // 標題輸入框不在
   });
+
+  it('手機版還在確認登入狀態：先不顯示連結，確認後才顯示', async () => {
+    const { store } = renderRoute('/chart', { isMobile: true, isAuthPending: true });
+    expect(await screen.findByText('Sorry!')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^回到/ })).not.toBeInTheDocument();
+
+    act(() => {
+      store.dispatch(userActions.authStateChanged({ uid: 'abc', email: 'test@example.com' }));
+    });
+
+    expect(screen.getByRole('link', { name: '回到檔案列表' })).toHaveAttribute('href', '/files');
+  });
 });
 
 describe('Chart 匯出測試', () => {
