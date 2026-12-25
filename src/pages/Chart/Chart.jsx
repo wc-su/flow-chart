@@ -209,11 +209,20 @@ const Chart = () => {
   }, [dispatch]);
 
   useEffect(() => {
-    if (status !== USER_STATUS.LOGGED_IN || isMobile) return;
+    if (isMobile) return;
 
-    let ignore = false;
     const loadingMessage = '資料讀取中，請稍候...';
 
+    // 在確認登入狀態時顯示載入畫面，擋住畫面，避免操作：
+    // 這時舊檔還沒讀取，如果先畫了圖形，讀取完成後畫布會換成舊檔的內容，剛畫的圖形會不見
+    if (status === USER_STATUS.UNKNOWN && chartId) {
+      showLoading(loadingMessage);
+      return () => hideLoading(loadingMessage);
+    }
+
+    if (status !== USER_STATUS.LOGGED_IN) return;
+
+    let ignore = false;
     async function loadFile() {
       showLoading(loadingMessage);
       const result = await getFile(uid, chartId);

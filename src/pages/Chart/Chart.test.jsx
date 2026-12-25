@@ -73,12 +73,12 @@ const isLeaveBlocked = () => {
 };
 
 // 用指定的網址畫出整個 App
-const renderRoute = (url, { user = null, isMobile = false } = {}) => {
+const renderRoute = (url, { user = null, isMobile = false, isAuthPending = false } = {}) => {
   vi.spyOn(rdd, 'isMobile', 'get').mockReturnValue(isMobile);
   vi.mocked(saveSvgAsPng).mockResolvedValueOnce(undefined);
 
   const store = makeStore();
-  store.dispatch(userActions.authStateChanged(user));
+  if (!isAuthPending) store.dispatch(userActions.authStateChanged(user));
 
   const router = createMemoryRouter(routes, { initialEntries: [url] });
   const { container } = render(
@@ -687,5 +687,32 @@ describe('Chart 登出前確認', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('Chart 確認登入狀態時的載入畫面', () => {
+  it('開舊檔，確認後是已登入：載入畫面顯示到檔案讀取完成', async () => {
+    const { store } = renderRoute('/chart/123', { isAuthPending: true });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('資料讀取中，請稍候...'));
+    expect(getFile).not.toHaveBeenCalled();
+
+    act(() => {
+      store.dispatch(userActions.authStateChanged({ uid: 'abc', email: 'test@example.com' }));
+    });
+
+    expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('開舊檔，確認後是訪客：載入畫面消失，網址變成 /chart', async () => {
+    const { store, router } = renderRoute('/chart/123', { isAuthPending: true });
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('資料讀取中，請稍候...'));
+
+    act(() => {
+      store.dispatch(userActions.authStateChanged(null));
+    });
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/chart'));
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 });
