@@ -88,7 +88,7 @@ const Home = () => {
               </h1>
               <p className="home-hero__subtitle">不用安裝任何軟體，打開瀏覽器就能畫出清楚的流程圖，讓想法一目了然。</p>
               <Link className="home-hero__startLink" to={startPath}>
-                免費開始使用
+                開始使用
               </Link>
             </div>
             <div className="home-hero__imgWrap">

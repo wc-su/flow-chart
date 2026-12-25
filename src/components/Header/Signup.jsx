@@ -54,28 +54,28 @@ const Signup = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
       <input
         className="authForm__input authForm__input--google"
         type="button"
-        value="Continue with Google"
+        value="使用 Google 註冊"
         onClick={signUpByGoogle}
       />
-      <p className="authForm__info">or</p>
-      <input className="authForm__input" type="email" placeholder="Email" value={email} onChange={handleEmailChange} />
+      <p className="authForm__info">或</p>
+      <input className="authForm__input" type="email" placeholder="信箱" value={email} onChange={handleEmailChange} />
       <input
         className="authForm__input"
         type="password"
-        placeholder="Password"
+        placeholder="密碼"
         value={password}
         onChange={handlePasswordChange}
       />
       <input
         className="authForm__input authForm__input--submit"
         type="button"
-        value="Create account"
+        value="註冊帳號"
         onClick={signUpByEmail}
       />
       <p className="authForm__info">
-        Already have an account?{' '}
+        已經有帳號？{' '}
         <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.LOGIN)}>
-          Log in
+          登入
         </button>
       </p>
     </div>
