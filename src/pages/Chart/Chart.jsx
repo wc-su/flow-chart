@@ -300,9 +300,13 @@ const Chart = () => {
             <div className="chart-prompt__container">
               <p className="chart-prompt__title">Sorry!</p>
               <p className="chart-prompt__message">手機及平板尚不支援該功能，請改於電腦上操作，謝謝。</p>
-              <Link to={isLoggedIn ? '/files' : '/'} className="chart-prompt__link">
-                {isLoggedIn ? '回到檔案列表' : '回到首頁'}
-              </Link>
+              <div className="chart-prompt__action">
+                {status !== USER_STATUS.UNKNOWN && (
+                  <Link to={isLoggedIn ? '/files' : '/'} className="chart-prompt__link">
+                    {isLoggedIn ? '回到檔案列表' : '回到首頁'}
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         ) : (
