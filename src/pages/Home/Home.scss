@@ -295,6 +295,7 @@
   }
 }
 .home-footer__logo {
+  text-decoration: none;
   justify-self: start;
   display: flex;
   align-items: center;
@@ -314,7 +315,6 @@
   }
 }
 .home-footer__logoText {
-  text-decoration: none;
   color: colors.$white;
   font-size: 18px;
   font-weight: bold;
