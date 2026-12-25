@@ -9,14 +9,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 12px 16px;
   margin: 0 auto;
 }
 .files__title {
+  flex-shrink: 0;
   font-size: 24px;
   color: colors.$white;
 }
 .files__userEmail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: colors.$white;
   text-align: right;
   user-select: none;
