@@ -30,16 +30,16 @@ const ForgotPwd = ({ setFormMessage, changeView }) => {
 
   return (
     <div className="authForm">
-      <p>Enter your email to reset password</p>
-      <input className="authForm__input" type="email" placeholder="Email" value={email} onChange={handleEmailChange} />
+      <p>輸入註冊信箱以重設密碼</p>
+      <input className="authForm__input" type="email" placeholder="信箱" value={email} onChange={handleEmailChange} />
       <input
         className="authForm__input authForm__input--submit"
         type="button"
-        value="Reset password"
+        value="重設密碼"
         onClick={sendResetPwdEmail}
       />
       <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.LOGIN)}>
-        Cancel
+        返回登入
       </button>
     </div>
   );

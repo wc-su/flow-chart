@@ -83,7 +83,7 @@ const Files = () => {
       <div className="files">
         <div className="files__banner">
           <div className="files__bannerWrap">
-            <h1 className="files__title">Files</h1>
+            <h1 className="files__title">我的檔案</h1>
             <p className="files__userEmail">{status === USER_STATUS.LOGGED_IN && email}</p>
           </div>
         </div>

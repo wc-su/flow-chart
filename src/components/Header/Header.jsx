@@ -92,12 +92,12 @@ const Header = () => {
               <>
                 <li className="header-menu__item">
                   <NavLink to="/files" className="header-menu__action" onClick={() => setIsMenuOpen(false)}>
-                    Files
+                    我的檔案
                   </NavLink>
                 </li>
                 <li className="header-menu__item">
                   <button type="button" className="header-menu__action" onClick={handleLogoutClick}>
-                    Log Out
+                    登出
                   </button>
                 </li>
               </>
@@ -106,12 +106,12 @@ const Header = () => {
               <>
                 <li className="header-menu__item">
                   <button type="button" className="header-menu__action" onClick={handleLogin}>
-                    Log In
+                    登入
                   </button>
                 </li>
                 <li className="header-menu__item">
                   <button type="button" className="header-menu__action" onClick={handleSignup}>
-                    Sign Up
+                    註冊
                   </button>
                 </li>
               </>

@@ -85,8 +85,8 @@ const FileItem = ({ uid, item, onDelete }) => {
             <Link to={`/chart/${fileId}`} className="fileItem__link">
               <p className="fileItem__title">{displayTitle}</p>
             </Link>
-            <p className="fileItem__time">Created: {formatDateTime(createTime)}</p>
-            <p className="fileItem__time">Edited: {formatDateTime(updateTime)}</p>
+            <p className="fileItem__time">建立時間：{formatDateTime(createTime)}</p>
+            <p className="fileItem__time">修改時間：{formatDateTime(updateTime)}</p>
           </div>
           <button type="button" className="fileItem__btn" onClick={openModal}>
             <img className="fileItem__btnImg" src={iconDelete} alt={`刪除流程圖 ${displayTitle}`} />

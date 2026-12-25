@@ -281,7 +281,7 @@ describe('Chart 錯誤訊息', () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
     expect(await screen.findByText('測試檔案')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Files' })).toHaveTextContent('Files');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('我的檔案');
     expect(screen.getByRole('alert')).toHaveTextContent('檔案不存在');
   });
 
@@ -294,7 +294,7 @@ describe('Chart 錯誤訊息', () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
     expect(await screen.findByText('測試檔案')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Files' })).toHaveTextContent('Files');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('我的檔案');
     expect(screen.getByRole('alert')).toHaveTextContent('開啟檔案失敗，請稍後再試');
   });
 
@@ -575,7 +575,7 @@ describe('Chart 在網站內換頁前確認', () => {
   it('有變更時點 Header 的 Files，出現確認框', async () => {
     await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('link', { name: '我的檔案' }));
 
     expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
   });
@@ -583,7 +583,7 @@ describe('Chart 在網站內換頁前確認', () => {
   it('確認框按取消，留在 Chart', async () => {
     const { router } = await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('link', { name: '我的檔案' }));
     expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '取消' }));
@@ -596,7 +596,7 @@ describe('Chart 在網站內換頁前確認', () => {
   it('確認框點背景，留在 Chart', async () => {
     const { router } = await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('link', { name: '我的檔案' }));
     expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('dialog'));
@@ -618,7 +618,7 @@ describe('Chart 在網站內換頁前確認', () => {
     const { router } = renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
     expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('link', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('link', { name: '我的檔案' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/files'));
   });
@@ -628,7 +628,7 @@ describe('Chart 登出前確認', () => {
   it('有變更時按登出，出現確認框，還沒登出', async () => {
     await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    fireEvent.click(screen.getByRole('button', { name: '登出' }));
 
     expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
     expect(logout).not.toHaveBeenCalled();
@@ -637,7 +637,7 @@ describe('Chart 登出前確認', () => {
   it('確認框按取消，不登出', async () => {
     await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    fireEvent.click(screen.getByRole('button', { name: '登出' }));
     expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '取消' }));
@@ -649,7 +649,7 @@ describe('Chart 登出前確認', () => {
   it('確認框按確定，登出後不再出現確認框', async () => {
     const { store, router } = await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    fireEvent.click(screen.getByRole('button', { name: '登出' }));
     expect(screen.getByRole('dialog', { name: /確定要登出嗎/ })).toBeInTheDocument();
 
     vi.mocked(logout).mockImplementationOnce(async () => {
@@ -668,7 +668,7 @@ describe('Chart 登出前確認', () => {
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'test@example.com' } });
     expect(await screen.findByDisplayValue('測試資料')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    fireEvent.click(screen.getByRole('button', { name: '登出' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
@@ -683,7 +683,7 @@ describe('Chart 登出前確認', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/files'));
     expect(await screen.findByText('測試檔案')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
+    fireEvent.click(screen.getByRole('button', { name: '登出' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));

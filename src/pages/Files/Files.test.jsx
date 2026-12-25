@@ -75,7 +75,7 @@ describe('Files', () => {
     const { logout } = renderRoute('/files', { uid: 'abc', email: 'abc@example.com' });
     await waitFor(() => {
       expect(getFiles).toHaveBeenNthCalledWith(1, 'abc');
-      expect(screen.getByRole('heading', { level: 1, name: 'Files' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: '我的檔案' })).toBeInTheDocument();
       expect(screen.getByText('測試檔案')).toBeInTheDocument();
       expect(getImg).toHaveBeenCalledWith('abc', 'file-1');
     });
@@ -83,7 +83,7 @@ describe('Files', () => {
     logout();
 
     expect(await screen.findByRole('heading', { level: 1, name: /draw a flowchart/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Files' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: '我的檔案' })).not.toBeInTheDocument();
     expect(getImg).not.toHaveBeenCalledWith(undefined, expect.anything());
   });
 
