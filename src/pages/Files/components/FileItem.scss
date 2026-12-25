@@ -25,6 +25,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 8px;
   padding: 5px 20px 10px 20px;
   @include bp.breakpoint-down(lg) {
     padding: 5px 10px 10px 10px;
@@ -63,7 +64,13 @@
 .fileItem__imgText--fail {
   color: colors.$text-muted;
 }
+.fileItem__info {
+  min-width: 0;
+}
 .fileItem__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: colors.$primary;
   font-size: 20px;
   font-weight: bold;
@@ -74,6 +81,7 @@
   font-size: 12px;
 }
 .fileItem__btn {
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   background-color: colors.$primary;

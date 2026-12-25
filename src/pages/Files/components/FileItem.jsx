@@ -81,7 +81,7 @@ const FileItem = ({ uid, item, onDelete }) => {
           )}
         </div>
         <div className="fileItem__container">
-          <div>
+          <div className="fileItem__info">
             <Link to={`/chart/${fileId}`} className="fileItem__link">
               <p className="fileItem__title">{displayTitle}</p>
             </Link>

@@ -16,6 +16,7 @@
   padding: 19px 20px;
 }
 .authForm__input--google {
+  color: colors.$primary;
   background-color: colors.$white;
   cursor: pointer;
   &:hover {
