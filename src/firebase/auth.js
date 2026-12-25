@@ -13,6 +13,7 @@ import { app } from './app';
 import { toErrorResult } from './utils';
 
 const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: 'select_account' });
 const auth = getAuth(app);
 
 const authErrorMessages = Object.freeze({
