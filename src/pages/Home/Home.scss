@@ -273,7 +273,7 @@
 }
 .home-cta__startLink {
   @include start-link(150px);
-  border: 1px solid colors.$home-cta-border;
+  background-color: colors.$primary;
   margin-top: 40px;
 }
 
