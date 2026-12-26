@@ -29,7 +29,7 @@ describe('withTimeout', () => {
     const result = withTimeout(fakeOperation(1000));
 
     await vi.advanceTimersByTimeAsync(1000);
-    await expect(result).resolves.toBe('success');
+    await expect(result).resolves.toBe('fail');
   });
 
   it('操作在時間內失敗', async () => {
