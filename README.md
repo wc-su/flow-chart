@@ -77,3 +77,47 @@
 | ESLint、Prettier        | 檢查程式、統一排版         |
 | husky、lint-staged      | commit 前自動檢查和排版    |
 | GitHub Actions          | 自動檢查、測試、打包和部署 |
+
+## 自動檢查與部署（CI/CD）
+
+使用 GitHub Actions：發 PR → 自動檢查並產生預覽網址 → 合併 → 自動部署。
+
+| 名稱     | 什麼時候執行                   | 做什麼                                   |
+| -------- | ------------------------------ | ---------------------------------------- |
+| Lint     | 發 PR 或更新 PR、合併到 `main` | 用 ESLint 檢查程式                       |
+| Format   | 同上                           | 用 Prettier 檢查排版                     |
+| Test     | 同上                           | 執行 Vitest 測試                         |
+| Build    | 同上                           | 確認可以打包                             |
+| 預覽部署 | 發 PR 或更新 PR                | 部署到暫時的預覽網址，合併前先看實際畫面 |
+| 正式部署 | 合併到 `main`                  | 打包並部署到正式網站                     |
+
+## 本機執行
+
+需要 Node.js 22。
+
+### 下載專案
+
+```sh
+git clone https://github.com/wc-su/flow-chart.git
+cd flow-chart
+```
+
+### 安裝套件
+
+```sh
+npm ci
+```
+
+### 環境變數
+
+複製 `.env.example`，命名為 `.env`，填入自己的 Firebase 設定，沒有填的話，網站會打不開。
+
+要使用登入和存檔功能，需要在 Firebase 啟用 Authentication、Cloud Firestore、Storage，並套用專案裡的 `firestore.rules`、`storage.rules`。
+
+### 執行開發模式
+
+```sh
+npm run dev
+```
+
+啟動後，若沒有自動開啟瀏覽器，可嘗試輸入終端機顯示的網址。
