@@ -6,11 +6,14 @@ import { AUTH_VIEWS } from './authViews';
 
 import './AuthForm.scss';
 
+const DEMO_EMAIL = 'demo@example.com';
+const DEMO_PASSWORD = 'DqOMc4GjYt8ui03u';
+
 const Login = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
   const { showLoading, hideLoading } = useLoading();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASSWORD);
 
   function handleEmailChange(e) {
     setEmail(e.target.value);
@@ -67,6 +70,7 @@ const Login = ({ setAuthView, setFormMessage, setIsMenuOpen, changeView }) => {
         value={password}
         onChange={handlePasswordChange}
       />
+      <p className="authForm__info">已填入測試帳號，可以直接登入</p>
       <input className="authForm__input authForm__input--submit" type="button" value="登入" onClick={loginByEmail} />
       <button type="button" className="authForm__textBtn" onClick={() => changeView(AUTH_VIEWS.FORGOT_PWD)}>
         忘記密碼？
