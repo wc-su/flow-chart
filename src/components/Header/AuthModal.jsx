@@ -33,7 +33,7 @@ const AuthModal = ({ authView, setAuthView, setIsMenuOpen }) => {
         <button
           type="button"
           className="authModal__closeBtn"
-          aria-label="Close"
+          aria-label="關閉視窗"
           onClick={() => setAuthView(AUTH_VIEWS.NOT_DISPLAY)}
         ></button>
         <p className="authModal__msg authModal__msg--success" role="status">

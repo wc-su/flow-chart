@@ -29,11 +29,11 @@ import zoomInIcon from './images/zoom-in.png';
 import zoomOutIcon from './images/zoom-out.png';
 
 const DRAW_OPTIONS = Object.freeze([
-  { value: TOOL.TERMINAL, icon: terminalIcon, label: 'Terminal' },
-  { value: TOOL.PROCESS, icon: processIcon, label: 'Process' },
-  { value: TOOL.INPUTOUTPUT, icon: inputOutputIcon, label: 'Input / Output' },
-  { value: TOOL.DECISION, icon: decisionIcon, label: 'Decision' },
-  { value: TOOL.FLOWLINE, icon: flowlineIcon, label: 'Flowline' },
+  { value: TOOL.TERMINAL, icon: terminalIcon, label: '開始 / 結束' },
+  { value: TOOL.PROCESS, icon: processIcon, label: '處理' },
+  { value: TOOL.INPUTOUTPUT, icon: inputOutputIcon, label: '輸入 / 輸出' },
+  { value: TOOL.DECISION, icon: decisionIcon, label: '判斷' },
+  { value: TOOL.FLOWLINE, icon: flowlineIcon, label: '流程線' },
 ]);
 
 const SAVE_OPTIONS = Object.freeze([
@@ -73,14 +73,14 @@ const CanvasToolBar = ({
       <div className="canvasToolBar__container">
         <ToolButton
           icon={backIcon}
-          label="back Files"
+          label="回到檔案列表"
           disabled={status !== USER_STATUS.LOGGED_IN}
           onClick={() => navigate('/files')}
         />
         <div className="canvasToolBar__separator"></div>
         <ToolButton
           icon={moveIcon}
-          label="move"
+          label="移動畫布"
           active={tool === TOOL.MOVE}
           disabled={isMobile}
           onClick={() => setTool(tool === TOOL.MOVE ? null : TOOL.MOVE)}
@@ -98,19 +98,19 @@ const CanvasToolBar = ({
         />
         <ToolButton
           icon={undoIcon}
-          label="undo"
+          label="復原"
           disabled={isMobile || !canUndo}
           onClick={() => dispatch(undoChart())}
         />
         <ToolButton
           icon={redoIcon}
-          label="redo"
+          label="重做"
           disabled={isMobile || !canRedo}
           onClick={() => dispatch(redoChart())}
         />
         <ToolButton
           icon={deleteIcon}
-          label="delete"
+          label="刪除圖形"
           disabled={isMobile || selectedId === null}
           onClick={() => dispatch(chartActions.deleteShape())}
         />
@@ -130,7 +130,7 @@ const CanvasToolBar = ({
       <div className="canvasToolBar__container">
         <ToolButton
           icon={uploadIcon}
-          label="upload"
+          label="儲存"
           disabled={isMobile || status !== USER_STATUS.LOGGED_IN}
           onClick={onUpload}
         />
@@ -143,8 +143,8 @@ const CanvasToolBar = ({
           onClose={() => setOpenDropdown(null)}
           onToggle={() => handleToggleDropdown('save')}
         />
-        <ToolButton icon={zoomInIcon} label="zoomIn" disabled={isMobile || !canZoomIn} onClick={onZoomIn} />
-        <ToolButton icon={zoomOutIcon} label="zoomOut" disabled={isMobile || !canZoomOut} onClick={onZoomOut} />
+        <ToolButton icon={zoomInIcon} label="放大" disabled={isMobile || !canZoomIn} onClick={onZoomIn} />
+        <ToolButton icon={zoomOutIcon} label="縮小" disabled={isMobile || !canZoomOut} onClick={onZoomOut} />
         <p className="canvasToolBar__percent">{zoom} %</p>
       </div>
     </div>
