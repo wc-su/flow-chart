@@ -167,4 +167,36 @@ describe('Files', () => {
       expect(screen.queryByText('測試檔案')).not.toBeInTheDocument();
     });
   });
+
+  it('縮圖下載完成後，才拿掉「圖片讀取中...」', async () => {
+    vi.mocked(getImg).mockResolvedValueOnce({
+      ok: true,
+      data: { downloadURL: 'https://example.com/file-1.png' },
+      error: null,
+    });
+
+    renderRoute('/files', { uid: 'abc', email: 'abc@example.com' });
+
+    const img = await screen.findByAltText('測試檔案 的預覽圖');
+    expect(screen.getByText('圖片讀取中...')).toBeInTheDocument(); // 有網址了，但還沒下載完
+
+    fireEvent.load(img);
+    expect(screen.queryByText('圖片讀取中...')).not.toBeInTheDocument();
+  });
+
+  it('縮圖下載失敗，出現「無預覽圖」', async () => {
+    vi.mocked(getImg).mockResolvedValueOnce({
+      ok: true,
+      data: { downloadURL: 'https://example.com/file-1.png' },
+      error: null,
+    });
+
+    renderRoute('/files', { uid: 'abc', email: 'abc@example.com' });
+
+    const img = await screen.findByAltText('測試檔案 的預覽圖');
+
+    fireEvent.error(img);
+    expect(screen.getByText('無預覽圖')).toBeInTheDocument();
+    expect(screen.queryByAltText('測試檔案 的預覽圖')).not.toBeInTheDocument();
+  });
 });

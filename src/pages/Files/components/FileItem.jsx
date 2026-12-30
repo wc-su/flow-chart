@@ -18,7 +18,7 @@ const IMG_STATUS = Object.freeze({
 });
 
 const FileItem = ({ uid, item, onDelete }) => {
-  const [imgStyle, setImgStyle] = useState();
+  const [imgUrl, setImgUrl] = useState(null);
   const [imgStatus, setImgStatus] = useState(IMG_STATUS.LOADING);
   const [modalMsg, setModalMsg] = useState('');
 
@@ -46,9 +46,7 @@ const FileItem = ({ uid, item, onDelete }) => {
       const result = await getImg(uid, fileId);
       if (ignore) return;
       if (result.ok) {
-        const { downloadURL } = result.data;
-        setImgStyle({ backgroundImage: `url(${downloadURL})` });
-        setImgStatus(IMG_STATUS.SUCCESS);
+        setImgUrl(result.data.downloadURL); // 只拿到網址，圖片還沒下載，狀態維持 LOADING
       } else {
         setImgStatus(IMG_STATUS.FAIL);
       }
@@ -66,7 +64,17 @@ const FileItem = ({ uid, item, onDelete }) => {
   return (
     <>
       <div className="fileItem">
-        <div className="fileItem__img" style={imgStyle}>
+        <div className="fileItem__imgWrap">
+          {imgUrl && imgStatus !== IMG_STATUS.FAIL && (
+            <img
+              className={clsx('fileItem__img', imgStatus === IMG_STATUS.SUCCESS && 'fileItem__img--loaded')}
+              loading="lazy"
+              src={imgUrl}
+              alt={`${displayTitle} 的預覽圖`}
+              onLoad={() => setImgStatus(IMG_STATUS.SUCCESS)}
+              onError={() => setImgStatus(IMG_STATUS.FAIL)}
+            />
+          )}
           {imgStatus !== IMG_STATUS.SUCCESS && (
             <p
               className={clsx(
