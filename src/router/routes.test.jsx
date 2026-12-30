@@ -91,7 +91,7 @@ describe('路由', () => {
     renderRoute('/123');
     // path: '*' 放在 RootLayout 底下，404 也要有 Header
     expect(await screen.findByRole('banner')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'NotFound' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '找不到頁面' })).toBeInTheDocument();
   });
 
   it('訪客進 /files 導回首頁', async () => {

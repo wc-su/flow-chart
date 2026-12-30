@@ -1,0 +1,33 @@
+@use '@/styles/color' as colors;
+
+.notFound {
+  background-color: colors.$gray-200;
+  text-align: center;
+  padding: 50px 0;
+}
+.notFound__code {
+  font-size: 90px;
+  font-weight: bold;
+  color: colors.$primary;
+}
+.notFound__title {
+  color: colors.$primary;
+}
+.notFound__message {
+  color: colors.$primary;
+  margin-top: 12px;
+}
+.notFound__link {
+  display: inline-block;
+  text-decoration: none;
+  font-size: 16px;
+  color: colors.$white;
+  background-color: colors.$primary;
+  border-radius: 8px;
+  padding: 15px 30px;
+  margin-top: 24px;
+  transition: transform 0.25s;
+  &:is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+  }
+}

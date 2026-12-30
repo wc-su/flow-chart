@@ -1,6 +1,6 @@
 import RootLayout from '@/layouts/RootLayout';
 import Home from '@/pages/Home/Home';
-import NotFound from '@/pages/NotFound';
+import NotFound from '@/pages/NotFound/NotFound';
 import RootErrorBoundary from '@/components/RootErrorBoundary';
 
 const routes = [
