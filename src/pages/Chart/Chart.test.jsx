@@ -155,13 +155,13 @@ describe('Chart 手機版測試', () => {
 
   it('手機時出現提示，沒有工具列', async () => {
     renderRoute('/chart', { isMobile: true });
-    expect(await screen.findByText('Sorry!')).toBeInTheDocument(); // 先確認畫面畫出來了
+    expect(await screen.findByText('抱歉！')).toBeInTheDocument(); // 先確認畫面畫出來了
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument(); // 標題輸入框不在
   });
 
   it('手機版還在確認登入狀態：先不顯示連結，確認後才顯示', async () => {
     const { store } = renderRoute('/chart', { isMobile: true, isAuthPending: true });
-    expect(await screen.findByText('Sorry!')).toBeInTheDocument();
+    expect(await screen.findByText('抱歉！')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^回到/ })).not.toBeInTheDocument();
 
     act(() => {
@@ -240,7 +240,7 @@ describe('Chart 匯出測試', () => {
   it('放大一次 (110%) 後匯出', async () => {
     const { container } = renderRoute('/chart');
 
-    const zoomInBtn = await screen.findByRole('button', { name: 'zoomIn' });
+    const zoomInBtn = await screen.findByRole('button', { name: '放大' });
     const paragraph = screen.getByRole('paragraph');
 
     // 點擊放大
@@ -278,7 +278,7 @@ describe('Chart 錯誤訊息', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('新增還沒完成，請確認網路連線後按儲存再試一次');
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(screen.getByRole('button', { name: '儲存' }));
 
     expect(saveFile).toHaveBeenNthCalledWith(2, 'abc', 'file-1', expect.anything());
     await waitFor(() => {
@@ -318,7 +318,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    const uploadBtn = await screen.findByRole('button', { name: 'upload' });
+    const uploadBtn = await screen.findByRole('button', { name: '儲存' });
     fireEvent.click(uploadBtn);
 
     expect(saveFile).toHaveBeenNthCalledWith(1, 'abc', '123', expect.anything());
@@ -345,7 +345,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'upload' }));
+    fireEvent.click(await screen.findByRole('button', { name: '儲存' }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存還沒完成，請確認網路連線後再儲存一次');
@@ -360,7 +360,7 @@ describe('Chart 錯誤訊息', () => {
 
     renderRoute('/chart/123', { user: { uid: 'abc', email: 'abc@example.com' }, isMobile: false });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'upload' }));
+    fireEvent.click(await screen.findByRole('button', { name: '儲存' }));
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
@@ -466,7 +466,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(screen.getByRole('button', { name: '儲存' }));
 
     await waitFor(() => expect(isLeaveBlocked()).toBe(false));
   });
@@ -477,7 +477,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
 
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: '   test   ' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(screen.getByRole('button', { name: '儲存' }));
     await waitFor(() =>
       expect(saveFile).toHaveBeenCalledWith('abc', '123', expect.objectContaining({ title: 'test' }))
     );
@@ -497,7 +497,7 @@ describe('Chart 關閉或重新整理頁面前提醒', () => {
     fireEvent.change(screen.getByRole('textbox', { name: '檔案名稱' }), { target: { value: 'test' } });
     expect(screen.getByRole('textbox', { name: '檔案名稱' })).toHaveValue('test');
 
-    fireEvent.click(screen.getByRole('button', { name: 'upload' }));
+    fireEvent.click(screen.getByRole('button', { name: '儲存' }));
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('儲存失敗，請稍後再試');
     });
@@ -621,7 +621,7 @@ describe('Chart 在網站內換頁前確認', () => {
   it('有變更時按工具列的回到 Files，出現確認框', async () => {
     await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('button', { name: 'back Files' }));
+    fireEvent.click(screen.getByRole('button', { name: '回到檔案列表' }));
 
     expect(screen.getByRole('dialog', { name: /確定要離開嗎/ })).toBeInTheDocument();
   });
@@ -689,7 +689,7 @@ describe('Chart 登出前確認', () => {
   it('有變更時離開到 Files，再按登出，直接登出', async () => {
     const { router } = await renderWithUnsavedChanges();
 
-    fireEvent.click(screen.getByRole('button', { name: 'back Files' }));
+    fireEvent.click(screen.getByRole('button', { name: '回到檔案列表' }));
     fireEvent.click(screen.getByRole('button', { name: '確定' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/files'));

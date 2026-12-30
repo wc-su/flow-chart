@@ -80,11 +80,11 @@ const Header = () => {
           ))}
         </Link>
         <button type="button" className="header__menuBtn" onClick={() => setIsMenuOpen(true)}>
-          <img className="header__menuIcon" src={menuIcon} alt="Open menu"></img>
+          <img className="header__menuIcon" src={menuIcon} alt="開啟選單"></img>
         </button>
         <div className={clsx('header-menu', isMenuOpen && 'header-menu--open')}>
           <button type="button" className="header-menu__closeBtn" onClick={() => setIsMenuOpen(false)}>
-            <img className="header-menu__closeIcon" src={closeIcon} alt="Close menu"></img>
+            <img className="header-menu__closeIcon" src={closeIcon} alt="關閉選單"></img>
           </button>
           <ul className="header-menu__list">
             {status === USER_STATUS.UNKNOWN && <li className="header-menu__placeholder"></li>}
